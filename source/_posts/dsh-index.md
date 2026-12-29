@@ -1,11 +1,11 @@
 ---
 title: 我的 DSH 使用笔记 · 从一次升级到给团队做 Agent
 date: 2026-11-06 23:40:39
-updated: 2026-12-29 17:58:32
+updated: 2026-12-29 18:08:25
 permalink: dsh/
 tags: [DSH, Agent]
 categories: AI
-description: 从日常使用到插件开发，按问题选读。附 0.4.0-rc.1 的本地模型实验、故障复现和工具回放。
+description: 从日常使用到源码构建，按问题选读。附 0.4.0-rc.1 原生工具、方舟和本机模型实验。
 toc: true
 ---
 
@@ -28,9 +28,9 @@ toc: true
 | 手机看进度，另一台电脑跑测试 | [05 · 手机管两台 Mac，Windows 替我跑测试](/dsh/remote/) | 原生配对、鸿蒙客户端、SSH 镜像、多机任务验收 |
 | 同事还在用其他 AI 工具 | [06 · 把共享技能、ERP 和员工额度接起来](/dsh/team/) | 技能同步、自动记忆、机器人、身份隔离和并发配额 |
 | 不知道该不该加插件 | [选型指南 · 从 71 个候选到 16 个选择](/dsh/plugins/) | 4 项优先试用、8 项按需选择、4 项自建服务实测，附[八组搭配实测](/dsh/plugins/#pairs) |
-| 想照技术文档开发第一个插件 | [07 · Web 打开了，为什么插件没加载](/dsh/develop/) | npm 独立工程、相对路径、配置和热重载 |
-| 写好了工具，怎样证明它真的执行了 | [08 · 从装箱工具跟到会话事件](/dsh/tool/) | 6 组自动检查、参数错误、无需密钥的适配器 |
-| 要分发给同事，或改成程序调用 | [09 · 打包、PTC 和框架查错](/dsh/framework/) | 安装、覆盖、卸载和 Native 与 PTC 对照 |
+| 想从源码运行 DSH | [07 · 启动后为什么导出 Schema 仍报错](/dsh/develop/) | 隔离构建、Web 鉴权、完整性诊断 |
+| 想确认模型选了什么工具 | [08 · 模型真的只读了第二行吗](/dsh/tool/) | 方舟与本机模型、真实入参、文件核对 |
+| 想追踪程序执行 | [09 · 从 Native 到 PTC](/dsh/framework/) | 原生注册表、程序输出和任务验收 |
 
 这份目录按系列最早的一段讨论归档。各篇沿用主要讨论或参考文档的日期，文中标注的版本和实验结论以复核日为准。照着技术文档动手的读者可以直接从 [07 的独立实验目录](/dsh/develop/#lab) 开始。
 
@@ -38,11 +38,11 @@ toc: true
 
 DSH 原教程可以从[插件开发入门](https://deepseek-harness.github.io/deepseek-harness/develop/basic/)和[框架参考](https://deepseek-harness.github.io/deepseek-harness/reference/)进入。在线文档会更新，下面三篇保留了本次实测所用的版本链接。
 
-1. [搭好实验目录](/dsh/develop/#lab)，核对 Web 加载和配置热重载。[导出 Schema 提示不完整](/dsh/develop/#schema)时，按插件 ID 区分分组错误和字段转换警告。
-2. [跑一次原教程的 greet](/dsh/tool/#greet)，确认返回 `Hello, Ada!`，再用装箱工具检查三组正常输入和三组错误输入。
-3. [把工具装进独立的 profile](/dsh/framework/)，比较普通调用和 [PTC 调用](/dsh/framework/#ptc)，最后卸载并复测。
+1. [单独构建官方源码](/dsh/develop/#lab)，核对 Web 和 Headless，按插件 ID 排查 [Schema 导出不完整](/dsh/develop/#schema)。
+2. 用[方舟或本地 Qwen3](/dsh/tool/)读取同一个文件。替换一行后重复提问，对照[真实参数和工具消息](/dsh/tool/#events)。
+3. 切换到仓库自带的 [PTC 入口](/dsh/framework/#ptc)，确认程序实际读取了目标文件。两次 `run_code` 成功也可能只查了当前目录。
 
-基础实验用固定回放覆盖边界条件。想验证模型会不会真的选对工具，可以在安装组合包前，先用[本地 Qwen3 自主选择工具](/dsh/tool/#local-model)，再看[为什么内层算出 3 箱，模型却回答 1 箱](/dsh/framework/#local-ptc)。两条路线都不需要云端 API Key。
+三篇共用一份源码和合成文件。只用框架自带的模型适配与工具，不需要安装额外插件。
 
 ## 初次接触 DSH，可以先做一个五分钟实验
 
