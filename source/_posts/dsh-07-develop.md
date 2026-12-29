@@ -1,11 +1,11 @@
 ---
 title: DSH 插件开发入门，Web 打开了，为什么工具没加载？
 date: 2026-08-18 19:00:37
-updated: 2026-12-29 17:44:54
+updated: 2026-12-29 17:58:32
 permalink: dsh/develop/
 categories: AI
 tags: [DSH, AI编程, CLI]
-description: 用 npm 单独安装 DSH 0.4.0-rc.1，从第一个插件走到配置热重载，复现路径正确却找不到包的故障。
+description: 用 npm 单独安装 DSH 0.4.0-rc.1，从第一个插件走到配置热重载，定位 Schema 导出不完整的原因，单独验证插件声明。
 toc: true
 ---
 
@@ -56,7 +56,7 @@ env -i HOME="$PWD/home" DSH_HOME="$PWD/data" DSH_AGENTS_HOME="$PWD/agents" \
 
 ### 下载三篇文章共用的示例
 
-[项目依赖](/downloads/dsh-rc1/package.json) · [工具代码](/downloads/dsh-rc1/boxes/index.mjs) · [本地回放](/downloads/dsh-rc1/replay.mjs) · [自动检查](/downloads/dsh-rc1/check.mjs)。脚本会逐个保存文件，下载失败就停。先读代码再安装，文件总共只有 11 个。
+[项目依赖](/downloads/dsh-rc1/package.json) · [工具代码](/downloads/dsh-rc1/boxes/index.mjs) · [本地回放](/downloads/dsh-rc1/replay.mjs) · [自动检查](/downloads/dsh-rc1/check.mjs)。脚本会逐个保存文件，下载失败就停。先读代码再安装。基础实验共 11 个文件，选做[本地模型实验](/dsh/tool/#local-model)时再取 3 个文件。
 
 ```bash
 base=https://jia926778.github.io/downloads/dsh-rc1
@@ -150,14 +150,72 @@ dsh web --patch overlay.yml --no-open --host 127.0.0.1 --port 0
 
 按 Ctrl+C 停止 Web，确认容量已恢复 12。
 
-### 可选诊断，导出 Schema 时先看退出码
+<a id="schema"></a>
+## 为什么能导出 JSON，退出码却是 1
+
+同一条命令有两份证据。标准输出给出能收集到的 Schema，标准错误解释哪些部分无法表示。先保存两份输出，再按 `path` 把诊断和插件对应起来。下例只在前面建好的可信实验目录中执行。导出会导入模块，模块顶层代码仍可能运行。
 
 ```bash
-dsh web --patch overlay.yml --dump-config-schema > schema.json 2> schema.log
-echo "$?"
-grep 'dsh: error' schema.log
+rc=0
+dsh web --patch overlay.yml --dump-config-schema > schema.json 2> schema.log || rc=$?
+echo "exit=$rc"
+cat schema.log
+node <<'JS'
+const x = require('./schema.json')['x-cordis']
+console.log('complete', x.complete)
+const byPath = new Map(x.entries.map(e => [e.path, e]))
+for (const d of x.diagnostics) {
+  const e = byPath.get(d.path)
+  console.log(d.level, d.path, e?.id, e?.status, d.message)
+}
+console.log(x.entries.find(e => e.id === 'box-demo'))
+JS
 ```
 
-在这次安装中，命令返回 **1**。`schema.json` 里虽然能找到 `capacity` 的默认值 12 和范围 1 到 10000，但日志里有 6 条 `unrecognized Loader tree carrier`。去掉 `--patch overlay.yml` 再导出，仍是同样的 6 条错误。这个对照说明仅凭这些报错无法认定装箱插件有问题，也不能把这份文件当作完整的 Schema 交给自动化流程。
+如果文件为空，先查 `schema.log` 里的准备、解析或组合错误，跳过 JSON 解析。对于可解析的文件，[CLI 最后一步](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/apps/cli/src/dump-config-schema.ts#L42-L47)会在写出文档后检查 `x-cordis.complete`。[完整性判断](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/app-boot/src/config-schema/document.ts#L166-L171)同时检查错误诊断、无法完整转换的条目和同名插件的多种 Schema。只数 `error` 会漏掉下面第二行。
 
-核对配置时，先看 `--dump-config` 的合并结果，再对照上面的热重载日志和[容量为 0 时的失败记录](/dsh/tool/#invalid-config)。在同一个终端执行 `node check.mjs`。看到六行“通过”后，接着看[为什么错误参数也能让进程正常退出](/dsh/tool/)。实验结束时输入 `exit` 回到原终端。文件仍在 `$lab`，核对目录后按需保留或清理。
+| 在独立目录实测 | 错误诊断 | `partial` 条目 | `complete` / 退出码 |
+| --- | --- | --- | --- |
+| Web，带或不带 `overlay.yml` | 6 | 5 | `false` / 1 |
+| Headless，带或不带 `overlay.yml` | 0 | 1 | `false` / 1 |
+| 只放装箱插件的临时 profile | 0 | 0 | `true` / 0 |
+
+### Web 的六个位置为什么报错
+
+这次 `/233` 是 `cua-runtime`，`/234` 到 `/238` 依次是 `preset-standard`、`preset-chat`、`preset-ptc`、`preset-minimal`、`preset-cordis`。这些编号随配置顺序变化，排查自己的环境时用上面的脚本查 ID。
+
+- [ComputerUseGroup](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/computer-use/cua/src/runtime-group.ts#L8-L30) 继承了 `Group`，会根据服务可用性调整子项。[AgentPreset](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/preset/agent-preset/src/index.ts#L12-L28) 主动声明了 `EntryGroup.key`，把子插件配置交给预设注册表。
+- [Schema 收集器](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/app-boot/src/config-schema/collect.ts#L96-L119)发现分组标记后，按对象身份识别原生 Group 和 Include。这两种自定义实现都没通过该判断，于是出现 `unrecognized Loader tree carrier`。[上游测试](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/apps/cli/tests/dump-config-schema.expected.e2e.ts#L210-L230)也明确检查了自定义分组的拒绝行为。
+- [收集自身配置和展开子项是分开的](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/app-boot/src/config-schema/collect.ts#L199-L234)。所以五个预设自身的 `status` 仍是 `schema`，整份文档却不完整。我把两个实现分别加入最小配置，都能单独复现错误。换成带空子列表的原生 `cordis:group`，导出成功。不要据此替换实际 Web 预设，替换会改变运行行为。
+
+### Headless 只有警告，为什么也失败
+
+[upstream-skills](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/connector/upstream-skills/src/index.ts#L43-L56) 对 `skillsUrls` 的每一项执行转换函数。JSON Schema 无法复现这段运行时回调，导出器标为 `partial`。单独加上这个插件就能让退出码变成 1。Web 还涉及 `contactFormUrl` 的正则、`host` 和 `publicUrl` 的转换，以及 `transcriptView` 的宽松校验。
+
+### 只想检查自己的插件时
+
+用一次性的空 profile 单独加载 `overlay.yml`。这里用子 Shell 限定 `DSH_HOME`，不会改动原实验的 Web 和 Headless 配置。输出文件仍留在实验目录。
+
+```bash
+(
+  set -e
+  DSH_HOME=$(mktemp -d)
+  export DSH_HOME
+  profile="$DSH_HOME/profiles/box-schema"
+  mkdir -p "$profile"
+  printf '%s\n' '{"name":"dsh-profile-box-schema","private":true,"dependencies":{},"dsh":{"profile":{"bundles":[]}}}' > "$profile/package.json"
+  printf '[]\n' > "$profile/cordis.patch.yml"
+  dsh box-schema --patch overlay.yml --dump-config-schema > box-only.json
+  node <<'JS'
+const doc = require('./box-only.json')
+const x = doc['x-cordis']
+const box = x.entries.find(e => e.id === 'box-demo')
+if (!x.complete || x.entries.length !== 1 || box?.status !== 'schema') process.exit(1)
+console.log(x.complete, box.id, box.configRef)
+JS
+)
+```
+
+实测打印 `true box-demo #/$defs/config0`，对应的 `capacity` 默认 12，范围 1 到 10000。空 profile 只用于检查声明，不具备完整的工具运行环境。上线前仍需在目标 profile 核对实际加载、配置覆盖和工具调用。
+
+可以继续复现[容量为 0 时的失败记录](/dsh/tool/#invalid-config)。在同一个终端执行 `node check.mjs`。看到六行“通过”后，接着看[为什么错误参数也能让进程正常退出](/dsh/tool/)。实验结束时输入 `exit` 回到原终端。文件仍在 `$lab`，核对目录后按需保留或清理。

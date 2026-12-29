@@ -1,11 +1,11 @@
 ---
 title: 我的 DSH 使用笔记 · 从一次升级到给团队做 Agent
 date: 2026-11-06 23:40:39
-updated: 2026-12-29 17:44:54
+updated: 2026-12-29 17:58:32
 permalink: dsh/
 tags: [DSH, Agent]
 categories: AI
-description: 从日常使用到插件开发，按问题选读。附 0.4.0-rc.1 的本地样例、故障复现和工具回放。
+description: 从日常使用到插件开发，按问题选读。附 0.4.0-rc.1 的本地模型实验、故障复现和工具回放。
 toc: true
 ---
 
@@ -38,11 +38,11 @@ toc: true
 
 DSH 原教程可以从[插件开发入门](https://deepseek-harness.github.io/deepseek-harness/develop/basic/)和[框架参考](https://deepseek-harness.github.io/deepseek-harness/reference/)进入。在线文档会更新，下面三篇保留了本次实测所用的版本链接。
 
-1. [搭好实验目录](/dsh/develop/#lab)，核对 Web 加载和配置热重载。导出 Schema 遇到报错时，先检查合并后的配置。
+1. [搭好实验目录](/dsh/develop/#lab)，核对 Web 加载和配置热重载。[导出 Schema 提示不完整](/dsh/develop/#schema)时，按插件 ID 区分分组错误和字段转换警告。
 2. [跑一次原教程的 greet](/dsh/tool/#greet)，确认返回 `Hello, Ada!`，再用装箱工具检查三组正常输入和三组错误输入。
 3. [把工具装进独立的 profile](/dsh/framework/)，比较普通调用和 [PTC 调用](/dsh/framework/#ptc)，最后卸载并复测。
 
-这条路线用 npm 安装固定版本，用本地回放适配器发起工具请求。无需 API Key，验证范围不包括模型自主选择工具。
+基础实验用固定回放覆盖边界条件。想验证模型会不会真的选对工具，可以在安装组合包前，先用[本地 Qwen3 自主选择工具](/dsh/tool/#local-model)，再看[为什么内层算出 3 箱，模型却回答 1 箱](/dsh/framework/#local-ptc)。两条路线都不需要云端 API Key。
 
 ## 初次接触 DSH，可以先做一个五分钟实验
 
