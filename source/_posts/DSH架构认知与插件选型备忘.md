@@ -8,7 +8,7 @@ toc: true
 
 # DSH（DeepSeek Harness）架构认知与插件选型备忘
 
-> 本文整理自多轮关于 DSH 的讨论，并以官方仓库、npm 注册表与官方文档站回源核对。DSH 当前处于 developer preview 阶段，版本与接口迭代很快，文中出现的版本号、命令与能力清单均以官方当前页面为准；第三方社区插件仅作类别与选型原则讨论，不逐一罗列未核实的包名、版本与仓库。
+> 本文整理自多轮关于 DSH 的讨论，并以官方仓库、npm 注册表与官方文档站回源核对。DSH 当前处于 developer preview 阶段，版本与接口迭代很快，文中出现的版本号、命令与能力清单均以官方当前页面为准；第三方社区插件的包名、最新版本、兼容范围与仓库地址于 2026-12-29 从 npm 注册表回读，注册表未收录的标注为 GitHub 源码安装或待核实，不构成安装推荐。
 
 ## 一、DSH 是什么
 
@@ -167,7 +167,116 @@ DSH 在安装与启动时，会按插件声明的 `engines.dsh` 范围（未声�
 - **技能管理**：在界面内创建、安装、更新与检索技能包；
 - **远程与多主机**：跨设备任务派发与状态同步（详见运维与落地篇）。
 
-### 5.5 版本断层现象
+### 5.5 社区插件清单（2026-12-29 npm 回源）
+
+下表按能力类别整理讨论中出现过的第三方插件，包名、latest 版本、`engines.dsh` 范围与仓库均来自当日 npm 注册表回读；"未声明"表示包内未填写 `engines.dsh`，兼容走 DSH peer 范围，需启动实测。仓库为 `owner/repo` 简写，安装前请以注册表与仓库当前发布说明为准。
+
+**编排与多执行者**
+
+| 包名 | latest | engines.dsh | 仓库 |
+| --- | --- | --- | --- |
+| dsh-orch-mode | 0.2.5 | >=0.3.0-rc.1 <0.5.0-0 | JfanLiu/dsh-orch-mode |
+| dsh-agy-native | 0.2.0 | 未声明 | weijiafu14/dsh-agy-native |
+| dsh-fleet | 0.1.0 | 未声明 | scriptsnet/dsh-fleet |
+| dsh-agent-teams | 0.23.1 | >=0.2.2-rc.2 | inorilzy/dsh-agent-teams |
+| @nanmicoder/dsh-agent-teams | 0.1.34 | >=0.1.2-alpha.2 | NanmiCoder/dsh-agent-teams |
+| @vergilgao/dsh-auto-review-enhanced | 0.1.0 | >=0.3.0-rc.1<0.5.0 \|\| >=0.4.0-0<0.5.0 | VergilGao/dsh-auto-review-enhanced |
+
+**上下文与记忆**
+
+| 包名 | latest | engines.dsh | 仓库 |
+| --- | --- | --- | --- |
+| @thestreamcode/dsh-memory | 2.0.0 | ^0.4.0-rc.1 | TheStreamCode/dsh-memory |
+| @openviking/dsh-memory-plugin | 1.0.13 | 未声明 | volcengine/OpenViking |
+| billion-context | 0.1.219 | 未声明 | ranxianglei/billion-context |
+
+**浏览器动作、看板、预设与权限**
+
+| 包名 | latest | engines.dsh | 仓库 |
+| --- | --- | --- | --- |
+| @tea-agent/dsh-browser | 0.7.1 | ^0.2.2-rc.5 \|\| ^0.3.0-rc.1 \|\| ^0.4.0-alpha.1 | 注册表未填仓库 |
+| dsh-taskboard | 0.11.0 | >=0.2.2-rc.3 | cloader/dsh-taskboard |
+| @suhan-dsh/taskboard | 0.1.2 | 未声明 | ElonYsuhan/suhan-dsh-forge |
+| dsh-agent-preset-codex | 0.4.0 | >=0.3.0-rc.5<0.4.0-0 \|\| >=0.4.0-rc.1<0.5.0-0 | jclikegoodtea/dsh-agent-preset-codex |
+| dsh-agent-preset-claude | 0.4.0 | 同上 | jclikegoodtea/dsh-agent-preset-claude |
+| dsh-auto-mode | 0.1.1 | 未声明 | Nuo-cl/dsh-auto-mode |
+| @supaaa/dsh-persistent-mode | 0.6.0 | >=0.3.0-rc.2 <0.5.0-0 | 注册表未填仓库 |
+
+**远程、多主机与终端**
+
+| 包名 | latest | engines.dsh | 仓库 |
+| --- | --- | --- | --- |
+| dsh-remote-agent | 0.9.12 | 未声明 | zbzbhs/dsh-remote-agent |
+| @winlin926/dsh-carry | 1.4.0 | 含 0.4.0-rc.1 | winlin926/dsh-carry |
+| dsh-onenat | 0.3.3 | 未声明 | toddpan/dsh-onenat |
+| dsh-workspace-mesh | 0.5.0 | >=0.3.0-rc.1 <0.4.0（不含 0.4.0-rc.1） | ChenXu233/dsh-workspace-mesh |
+| dsh-tui | 0.2.19 | 未声明 | MashedPotato817/dsh-tui |
+
+**技能管理与团队平台**
+
+| 包名 | latest | engines.dsh | 仓库 |
+| --- | --- | --- | --- |
+| dsh-skill-studio | 0.3.1 | 未声明 | zhengjy01/dsh-skill-studio |
+| dsh-skills-hub | 0.3.2 | 未声明 | jasonguide/dsh-skills-hub |
+| dsh-workbench | 0.16.1 | 未声明 | lee259/dsh-workbench |
+| dsh-company-collab | 1.4.2 | 未声明 | MZHuangJie/dsh-company-collab |
+| dsh-sync | 0.1.3 | 未声明 | ZhenHuangLab/dsh-sync |
+
+**工具桥接与子代理**
+
+| 包名 | latest | engines.dsh | 仓库 |
+| --- | --- | --- | --- |
+| dsh-subagent-plus | 0.2.0 | >=0.2.0-rc.1 <0.4.0 | GeerMrc/dsh-subagent-plus |
+| dsh-connect-workbuddy | 5.43.10 | >=0.1.7-rc.1 <0.5.0-0 | dingminhua/dsh-connect-workbuddy |
+| dsh-codebuddy-models | 0.2.1 | 未声明 | evlon/dsh-codebuddy-models |
+| dsh-plugin-codex-coding | 0.2.2 | >=0.2.2-rc.5 <0.3.0（旧线） | ygzhang-lab/dsh-plugin-codex-coding |
+
+**模型、视觉与提示词**
+
+| 包名 | latest | engines.dsh | 仓库 |
+| --- | --- | --- | --- |
+| @liustack/modlens | 3.28.1 | 未声明 | liustack/modlens |
+| dsh-prompt-enhance | 0.4.0 | >=0.1.1-rc.2 <0.5.0-0 | rongxingda/dsh-prompt-enhance |
+| dsh-prompt-enhancer | 1.2.2 | 未声明 | MCJF28/dsh-prompt-enhancer |
+| @ebony-vinyl/dsh-our-free-model | 3.2.8 | 未声明 | Ebony-Vinyl/dsh-our-free-model |
+| dsh-get-it-for-free | 3.8.2 | ^0.3.0-rc.1 | hulibuld/dsh-get-it-for-free |
+
+**界面套件与工具箱（本机已装）**
+
+| 包名 | latest | engines.dsh | 仓库 |
+| --- | --- | --- | --- |
+| @linxin666/dsh-web-all | 0.4.41 | 未声明 | zhu1090093659/dsh-web |
+| dsh-better-sidebar | 0.37.0 | >=0.4.0-rc.1 <0.5.0 | omdsh-dev/DSH-better-sidebar |
+| @changfenhuang/dsh-genui | 0.22.0 | >=0.4.0-alpha.1 <0.4.1-0 | omdsh-dev/dsh-genui |
+| dshmarket | 1.89.1 | >=0.1.0-rc.7 | dsh-market/dsh-market |
+| deep-toolbox | 0.1.4 | 未声明 | JoblessJoe/deep-toolbox |
+| @amaster.ai/dsh-langfuse | 0.1.55 | 未声明 | TGYD-helige/dsh-plugins |
+| dsh-auto-review | 0.17.4 | >=0.3.0-rc.4<0.5.0-0 \|\| >=0.4.0-alpha.1<0.5.0-0 | PerryLink/dsh-auto-review |
+| dsh-volcengine-provider | 0.2.34 | >=0.2.1-rc.4 | KouzakiUmi/dsh-volcengine-provider |
+| dsh-opencode-native | 0.4.2 | >=0.3.0-rc.5 <0.5.0-0 | wait-more/dsh-opencode-native |
+
+**文件、工作区与表格**
+
+| 包名 | latest | engines.dsh | 仓库 |
+| --- | --- | --- | --- |
+| @achasoft/dsh-add-assets | 0.3.0 | 未声明 | navid-kianfar/dsh-add-assets |
+| @tom2012/dsh-file-tree | 0.1.1 | >=0.2.1-rc.2 | zbc0315/dsh-file-tree |
+| @yuchengpersonal/dsh-workspace-folders | 0.3.2 | ^0.3.0-rc.3 | yuchengpersonal/dsh-workspace-folders |
+| @best-sandbox/dsh | 0.11.3 | 列到 0.3.0-rc.4 | bestlyg/best.git |
+| dsh-at-file | 0.6.3 | 未声明 | 注册表未填仓库 |
+| @iggylove/dsh-sheets | 1.0.0 | >=0.2.2-0 <0.3.0-0（旧线） | iggypcnfsky/dsh-sheets |
+
+**停滞或旧线，不建议在当前宿主使用**
+
+| 包名 | latest | engines.dsh | 判断 |
+| --- | --- | --- | --- |
+| dsh-lark-channel | 0.0.7 | 未声明 | 停在早期，omdsh-dev/dsh-lark |
+| deepseek-idesign | 1.0.0-beta.30 | >=0.2.2-rc.3 <0.2.3-0 | beta 旧线 |
+| @tt-a1i/archify-dsh | 1.2.0 | 未声明 | 面向 0.2.2-rc.5，tt-a1i/archify |
+
+**注册表未收录（讨论转述，需 GitHub 核实）**：dsh-infinite-context、dsh-context-checkpoint、dsh-enhance-suite、@iflytek/skillhub、dsh-agent-sync、dsh-skill-studio-plus、dsh-wb、dsh-enterprise-expert-workspace、dsh-tablekeeper、dsh-md-table-export、dsh-plugin-ops-lite、dsh-file-to-chat。这些条目在 npm 未查到，可能以 GitHub 源码安装、改名或已下架处理，安装前务必回仓库核对当前兼容声明。
+
+### 5.6 版本断层现象
 
 宿主快速迭代时，为旧版本线编写的插件在新版本线上可能无法加载，一个构建通常只服务一条宿主线。因此会出现这样的断层：部分插件已跟进新宿主，部分仍锁在旧线，个别插件事实上停止维护。选型时若某能力在当前宿主上找不到兼容版本，建议观望官方或作者的适配声明，而不是强行豁免旧版本。
 
