@@ -83,3 +83,26 @@ test('十倍文章量下稀有词只读取命中文章，单字搜索仍可找�
   const expected = copies.filter(post => match(post, ['a'], 3)).length;
   assert.equal((await candidates(['a'], load)).length, expected);
 });
+
+test('首条预览必须来自首篇候选的原段落，短片段、过期摘要均不得冒充完整匹配', async () => {
+  const { previewBucket, firstHit } = require('../themes/next/source/js/third-party/search/local-search');
+  const words = ['dsh', '八组搭配', 'sail-8162', 'api', 'a'];
+  let verified = 0;
+  for (const word of words) {
+    const offset = Math.max(0, Math.floor((word.length - 3) / 2));
+    const key = word.slice(offset, offset + 3);
+    const [id] = await candidates([word], read);
+    const partial = read('first/' + previewBucket(key));
+    const hit = firstHit(partial, key, word, id);
+    const full = match(read('doc/' + id), [word], 3);
+    assert.equal(firstHit(partial, key, word, 'stale'), undefined);
+    assert.equal(firstHit(partial, key, 'not-' + word + '-in-post', id), undefined);
+    if (hit) {
+      verified++;
+      assert.equal(hit.post.url, full.post.url);
+      assert.equal(hit.matches[0].id, full.matches[0].id);
+      assert.equal(hit.matches[0].text, full.matches[0].text);
+    }
+  }
+  assert.ok(verified > 0);
+});
