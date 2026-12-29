@@ -339,6 +339,12 @@ toc: true
 
 5. **从少量开始**：不要一次性修改太多快捷键，逐步适应
 
+### 按键没反应时，先看当前编辑器
+
+同一个 `.md` 文件可能被扩展接管。用 **Reopen Editor With…** 切回文本编辑器，再试内置预览。这样可以把编辑器上下文问题和全局键位冲突分开。要确认哪些扩展声明了这个后缀，可以运行[独立扩展目录实验](/tools/office-preview/)。
+
+运行 Python 时也要分清是当前编辑器启动的脚本、调试配置，还是第三方运行扩展。用 `sys.executable` 和 `Path.cwd()` 对照[解释器与当前目录](/python/debug-pytest/)。如果只是想检查格式，先对副本执行 `ruff format --check demo.py`。检查模式会报告差异，确认后再用 `ruff format demo.py` 写入。参见 [Ruff 格式化说明](https://docs.astral.sh/ruff/formatter/)。
+
 ## 核心知识点速览
 
 - **命令面板**`Ctrl\+Shift\+P`是 VSCode 的万能操作入口，可执行所有编辑器命令

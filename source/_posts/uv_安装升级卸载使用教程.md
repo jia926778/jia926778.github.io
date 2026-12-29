@@ -9,7 +9,7 @@ toc: true
 
 # uv 安装 / 升级 / 卸载 / 使用 专属详细教程
 
-> 本文针对 UV 核心生命周期操作做了极致拆解，新手可全程跟着操作，老手可直接跳转对应模块查阅。
+> 先认清正在运行的 uv 来自哪里，再分别管理工具、解释器、项目环境和缓存。本文的项目迁移和打包实验使用 uv 0.12.0。
 
 
 
@@ -19,7 +19,9 @@ toc: true
 
 uv 支持多种安装方式，你可以根据自己的习惯选择，**优先推荐官方一键安装**，最省心。
 
-### 1. 官方推荐一键安装（跨平台通用，90% 用户选这个）
+<span id="1-官方推荐一键安装（跨平台通用，90-用户选这个）"></span>
+
+### 1. 官方独立安装程序
 
 这是官方最推荐的安装方式，自动适配你的系统，无需额外配置。
 
@@ -56,14 +58,16 @@ irm https://astral.sh/uv/install.ps1 | iex
 | Windows (Scoop)  | `scoop install uv`                                                                                     |
 | Debian/Ubuntu、Fedora/RHEL（Linux） | 官方 standalone 脚本 `curl -LsSf https://astral.sh/uv/install.sh \| sh`；或 `pip install uv`。官方现已不提供独立 apt/rpm 仓库，发行版仓库入口以官方文档为准 |
 
-### 3. pip 安装（兼容所有已有 Python 环境）
+<span id="3-pip-安装（兼容所有已有-Python-环境）"></span>
 
-如果你已经有 Python 环境，可直接用 pip 安装，和普通 Python 包一样：
+### 3. pip 安装到指定 Python 环境
+
+先确认解释器归属。受系统包管理器管理的 Python 可能拒绝直接安装，建议使用独立虚拟环境。
 
 
 
 ```
-pip install uv --upgrade
+python -m pip install uv --upgrade
 ```
 
 ### 4. 手动二进制安装（适合自定义部署）
@@ -78,8 +82,6 @@ pip install uv --upgrade
 
 ```
 uv --version
-
-# 示例输出：uv 0.5.10 (abcdef 2026-04-01)
 ```
 
 ### 6. 如何判断你的安装方式？
@@ -91,14 +93,14 @@ uv --version
 ```
 # macOS/Linux 执行
 
-which uv
+type -a uv
 
 # Windows PowerShell 执行
 
-where uv
+Get-Command uv -All
 ```
 
-根据输出的路径，即可判断安装方式：
+路径只提供线索。先核对符号链接和安装记录，比如 `brew list --versions uv` 或 `python -m pip show uv`，再选升级方式。
 
 
 
@@ -117,7 +119,7 @@ where uv
 
 ## 二、升级 UV（重点：不同安装方式升级命令完全不同！）
 
-⚠️ **警告：不要混用升级命令！** 比如 Homebrew 安装的不要用`uv self update`，否则会覆盖包管理器的文件，导致版本混乱！请根据上面的安装方式，选择对应的升级命令：
+使用负责安装的工具升级。`uv self update` 适用于支持自更新的独立安装，包管理器安装的版本可能拒绝执行该命令。
 
 ### 1. 官方一键安装的升级
 
@@ -222,19 +224,13 @@ pip uninstall uv
 
 ## 四、核心使用入门（装完就能用）
 
-装完 UV 后，跟着以下步骤，5 分钟就能上手日常开发。
+<span id="1-必做：配置国内镜像源（解决下载慢）"></span>
 
-### 1. 必做：配置国内镜像源（解决下载慢）
+### 1. 什么时候需要换下载源
 
-国内用户必须配置，否则下载包会很慢，推荐全局配置，永久生效：
+先按默认配置运行。下载失败时区分网络、证书、Python 版本不兼容和缺少对应平台的 wheel。我的 uv 0.12.0 不接受旧笔记中的 `uv config set` 子命令。临时指定可信索引可用 `uv add --default-index https://pypi.org/simple requests`。这里只演示官方索引的地址格式，已有企业源时先核对团队要求。
 
-
-
-```
-# 配置清华源（推荐）
-
-uv config set pypi.index-url https://pypi.tuna.tsinghua.edu.cn/simple
-```
+如果全项目都要使用同一个源，按 [uv 索引文档](https://docs.astral.sh/uv/concepts/indexes/)在 `pyproject.toml` 中配置 `[[tool.uv.index]]`。不要提交认证信息。
 
 ### 2. 新项目从零开始完整流程
 
@@ -243,7 +239,7 @@ uv config set pypi.index-url https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 # 1. 创建并进入项目文件夹
 
-mkdir my\_project && cd my\_project
+mkdir my_project && cd my_project
 
 # 2. 初始化UV项目（一键生成标准配置文件）
 
@@ -268,29 +264,37 @@ uv run python main.py
 
 ### 3. 老项目（requirements.txt）迁移流程
 
-如果你有老项目，用的是`requirements.txt`，1 分钟就能迁移到 UV：
+先把目录复制到独立工作区。下面的流程假设已有 `requirements.txt` 和入口脚本，没有 `pyproject.toml`。已有项目元数据时，先检查它，跳过初始化。
 
-
-
-```
-# 1. 进入老项目文件夹
-
-cd my\_old\_project
-
-# 2. 初始化UV项目，不会覆盖你的现有文件
-
-uv init --existing
-
-# 3. 一键导入requirements.txt的所有依赖
-
+```bash
+uv init --bare --no-workspace --vcs none --python 3.12 --pin-python
 uv add -r requirements.txt
-
-# 4. 一键同步环境，自动创建虚拟环境、安装所有依赖
-
-uv sync
+uv sync --locked
+uv run --locked python -c "import sys; print(sys.executable, sys.version)"
+uv run --locked python main.py
 ```
 
-搞定！现在你就有了标准的`pyproject.toml`和`uv.lock`，团队协作更方便。
+我在旧项目副本里验证时，`uv init --existing` 会直接报参数不存在。改用 `--bare` 后原来的 `main.py` 仍在，导入测试依赖后也能运行。再次初始化会提示已存在项目。迁移时还要逐条核对原文件中的私有源、可编辑依赖与平台条件。
+
+一个容易漏看的区别是 `requires-python = ">=3.12"` 允许更高版本。我在未固定项目解释器时实际选到了 3.14。需要复现 3.12 时，核对 `.python-version` 和运行时版本。配置值和实际进程的关系也可参考[环境变量实验](/python/dotenv-compose/)。
+
+#### 在另一个环境验证 wheel
+
+在全新的父目录执行下面的命令。此例创建库项目，不把普通脚本项目直接当成可发布包。
+
+```bash
+mkdir wheelcase && cd wheelcase
+uv init --lib --no-workspace --vcs none --python 3.12
+uv build --wheel
+uv venv --python 3.12 clean
+uv pip install --python clean/bin/python dist/*.whl
+cd ..
+wheelcase/clean/bin/python -c "import wheelcase; print(wheelcase.__file__)"
+```
+
+我得到 `wheelcase-0.1.0-py3-none-any.whl`。在源码目录外导入时，路径指向新环境的 `site-packages`。如果路径仍指向工作目录，先排查同名模块和可编辑安装。重新构建时只选本轮生成的一个 wheel。Windows 上把 `clean/bin/python` 换成 `clean\Scripts\python.exe`。
+
+参考 [uv 项目初始化](https://docs.astral.sh/uv/concepts/projects/init/)和[打包指南](https://docs.astral.sh/uv/guides/package/)。
 
 ### 4. 日常高频命令速查
 
@@ -313,35 +317,15 @@ uv sync
 
 ### 1. 升级后版本还是旧的？
 
-原因：你系统里有多个 UV 版本，PATH 里旧的在前面。
-
-解决：
-
-
-
-* 卸载所有旧版本的 UV（用上面的卸载方法）
-
-* 重新安装最新版
-
-* 重启终端，重新加载 PATH
+先查 `type -a uv` 或 `Get-Command uv -All`，逐个用绝对路径执行 `--version`。如果升级的是另一份安装，调整所需终端的 PATH 顺序，再打开新终端检查。无需卸载其他项目正在使用的版本。
 
 ### 2. 卸载后还有 uv 命令？
 
-原因：残留的旧二进制文件没删干净。
-
-解决：执行上面的手动清理残留文件的命令，删除所有相关目录。
+核对别名、符号链接和包管理器记录。只有确定了具体安装的归属且不再需要时，才按前面的对应方式卸载。
 
 ### 3. 安装 / 升级提示权限错误？
 
-原因：你用了 sudo 执行命令，或者之前的文件权限乱了。
-
-解决：
-
-
-
-* **永远不要用 sudo 执行 uv 命令**，UV 是用户级工具
-
-* 删除`~/.local/share/uv`目录，重新安装即可
+先看报错指向二进制、缓存还是 Python 目录。查看路径所有者与写权限，按负责该文件的包管理器处理。不要把 `~/.local/share/uv` 整体删除，其他项目可能仍在引用其中的解释器。
 
 ### 4. Conda 环境里用 UV 有冲突？
 

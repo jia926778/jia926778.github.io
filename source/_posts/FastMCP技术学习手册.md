@@ -47,6 +47,8 @@ MCP（模型上下文协议）是 Anthropic 推出的开放式协议，为 LLM �
 
     - v2.10.3\+ 新增 Claude Desktop 一键安装命令
 
+如果终端里出现 `ModuleNotFoundError`，先看导入行。`from fastmcp import FastMCP` 与 `from mcp.server.fastmcp import FastMCP` 的发行包不同。要复现后者，可以看[同一个 MCP 服务接入 Codex 和 Claude Code 的实测](/ai/mcp-two-clients/)，里面还包括一个 MoonBit 实现的对照测试。
+
 ## 二、环境安装
 
 ### 2.1 前置要求

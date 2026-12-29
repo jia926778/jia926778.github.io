@@ -271,7 +271,7 @@ TRUNCATE TABLE sys_user;
 
 4. **默认约束（DEFAULT）**：字段未赋值时，使用默认值
 
-5. **检查约束（CHECK）**：8\.0 原生支持，校验字段值符合业务规则，如`CHECK\(age\&gt;0 AND age\&lt;150\)`
+5. **检查约束（CHECK）**：MySQL 8.0.16 起支持执行检查约束，例如 `CHECK (age > 0 AND age < 150)`。字段必须有值时还要配合 `NOT NULL`。参见[官方说明](https://dev.mysql.com/doc/refman/8.0/en/create-table-check-constraints.html)
 
 6. **外键约束（FOREIGN KEY）**：关联两张表的数据，保证关联数据的一致性，生产环境慎用（影响性能）
 
@@ -440,12 +440,30 @@ SELECT * FROM sys_user ORDER BY balance DESC, age ASC;
 
 -- 2. 分页查询（LIMIT 偏移量, 每页条数）
 -- 第1页，每页10条
-SELECT * FROM sys_user LIMIT 0, 10;
+SELECT * FROM sys_user ORDER BY id LIMIT 0, 10;
 -- 第3页，每页10条（偏移量 = (页码-1)*每页条数）
-SELECT * FROM sys_user LIMIT 20, 10;
+SELECT * FROM sys_user ORDER BY id LIMIT 20, 10;
 -- 简写：只取前5条
-SELECT * FROM sys_user LIMIT 5;
+SELECT * FROM sys_user ORDER BY id LIMIT 5;
 ```
+
+#### 同一条数据为什么会在两页同时出现
+
+上面的 LIMIT 例子要有确定的顺序。按注册时间排序时可能有同秒记录，增加主键作为第二排序键。对于只要求向后翻的列表，还可以记住上一页最后一行的两个值。
+
+```sql
+SELECT id, username, create_time
+FROM sys_user
+WHERE create_time IS NOT NULL
+  AND (create_time < '2026-01-01 09:00:00'
+       OR (create_time = '2026-01-01 09:00:00' AND id < 35))
+ORDER BY create_time DESC, id DESC
+LIMIT 10;
+```
+
+示例假定上一页最后一条的时间和编号分别为上面的时间和 35。首页省略游标条件，保留同样的空值策略、过滤条件和排序。真实接口使用绑定参数。若排序值在翻页期间发生变化，仍可能重复或漏项，需要另外约定快照语义。
+
+另一个误判是看到编号缺口就断定漏页。InnoDB 分配的自增值遇到回滚可能不会再用。不要把 `MAX(id)` 当成行数。请核对[排序与 LIMIT](https://dev.mysql.com/doc/refman/8.0/en/limit-optimization.html)和 [InnoDB 自增规则](https://dev.mysql.com/doc/refman/8.0/en/innodb-auto-increment-handling.html)。
 
 ## 五、SQL 进阶查询
 

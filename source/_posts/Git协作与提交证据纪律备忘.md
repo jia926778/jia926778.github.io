@@ -22,13 +22,33 @@ toc: true
 
 托管路线分两类：公共 / 私有仓库托管服务，以及可自托管的候选；具体能力、访问条件与企业权益按实际需求核对，不按地区或流行度排优先级。
 
+### 本地显示已同步，远端一定有这次提交吗
+
+先在目标仓库只读核对。以下以 `main` 为例，真实目标如果是功能分支，就用那个分支名。远端 URL 可能带有身份信息，不要把完整输出贴到工单。
+
+```bash
+git status -sb
+git remote get-url origin
+git remote get-url --push origin
+git rev-parse HEAD
+git ls-remote --exit-code --heads origin refs/heads/main
+```
+
+`origin/main` 是本地保存的跟踪引用。最后一条会联系远程仓库。我的空白练习仓库在首次推送前返回 2，首次推送后返回 0，显示的提交号与本地一致。网络或访问失败需单独排查，不能都解释为分支不存在。
+
+如果合并方式是 squash 或 merge，目标分支的提交号可能和个人分支不同。应核对 PR 的实际合并提交、目标分支文件和对应流水线，再访问部署地址。GitLab 的合并请求也要核对目标分支和实际发布作业。
+
+参考 [git remote](https://git-scm.com/docs/git-remote) 和 [git ls-remote](https://git-scm.com/docs/git-ls-remote)。
+
 ## 二、忽略规则纪律
 
 `.gitignore` 只影响尚未跟踪的文件，不会撤销已经进入版本历史的内容。由此有几条硬纪律：
 
-- 历史里混入的密钥、口令或客户数据，不能靠补一条忽略规则解决，必须从历史中清除；
+- 凭据一旦进入历史，先撤销或轮换并核查暴露范围。需要改写共享历史时，先协调其他协作者。
 - 忽略规则的注释应写在独立的注释行；在匹配规则后面追加内联注释可能改变实际匹配模式，不能照搬现成大模板；
 - 生成产物、依赖目录、日志与本地配置按项目结构纳入忽略，避免误提交。
+
+多模块项目里，根目录的 `.gitignore` 写一行 `node_modules/` 就能匹配不同层级同名目录。加开头的 `/` 则限定在这份规则所在的目录。我用 `git check-ignore -v node_modules/a sub/node_modules/b` 检查，两条路径都命中了第一种规则。已被跟踪的文件另用 `git ls-files` 核对。
 
 ## 三、源码、产物与发布分支分开理解
 
