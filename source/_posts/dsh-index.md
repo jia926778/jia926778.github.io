@@ -1,7 +1,7 @@
 ---
 title: 我的 DSH 使用笔记 · 从一次升级到给团队做 Agent
 date: 2026-11-06 23:40:39
-updated: 2026-12-29 19:35:19
+updated: 2026-12-29 19:54:21
 permalink: dsh/
 tags: [DSH, Agent]
 categories: AI
@@ -35,6 +35,10 @@ toc: true
 | 为什么最后一行没显示前一条回复 | [11 · Agent 调度](/dsh/agent/) | 用方舟验证下一步与下一轮 |
 | 重启后怎样接着上次的问题 | [12 · 会话管理](/dsh/session/) | 跨进程恢复、日志和单写者冲突 |
 | 官方文档与本机版本对不上 | [13 · 框架参考查阅表](/dsh/reference/) | 89 个入口与版本差异 |
+| 压缩以后还能接着问吗 | [14 · 上下文压缩](/dsh/compaction/) | 自动阈值、手动命令、摘要和计量 |
+| 委派任务后怎样拿到结果 | [15 · 并行子智能体与后台任务](/dsh/jobs/) | 父子日志、输出、取消与结果核对 |
+| 写入被拒绝却没弹审批 | [16 · 权限与沙箱](/dsh/approval/) | 对照 Headless 和 Web 的四种结果 |
+| 页面和终端看到的是同一个文件吗 | [17 · Web 实验](/dsh/web-lab/) | 文件、会话引用、搜索、提问和工具回读 |
 
 这份目录按系列最早的一段讨论归档。各篇沿用主要讨论或参考文档的日期，文中标注的版本和实验结论以复核日为准。照着技术文档动手的读者可以直接从 [07 的独立实验目录](/dsh/develop/#lab) 开始。
 
@@ -48,6 +52,8 @@ DSH 原教程可以从[插件开发入门](https://deepseek-harness.github.io/de
 4. 暂时移除一个内置服务，观察 [Cordis 如何释放资源和重新激活消费方](/dsh/cordis/#fiber)。
 5. 在文件读取后[同时发送 steer 和 followup](/dsh/agent/#steer)，追踪两条要求分别进入哪一轮。
 6. [关闭进程再恢复会话](/dsh/session/#resume)，用同一句问题新开会话作对照，最后查看[写入冲突](/dsh/session/#conflict)。
+7. 从[第 14 篇的共用准备步骤](/dsh/compaction/#prepare)下载源码实验脚本。分别查[压缩后的摘要](/dsh/compaction/#pressure)、[并行任务的时间区间](/dsh/jobs/#pair)和[后台命令终态](/dsh/jobs/#background)。
+8. 在[隔离 Web 里批准一次写入](/dsh/approval/#web)，用[文件预览与终端](/dsh/web-lab/)交叉核对。
 
 这些实验只使用框架自带的模型适配与工具，不需要安装额外插件。想按服务名找固定版本原文，可以查[开发教程与框架参考对照表](/dsh/reference/)。
 
