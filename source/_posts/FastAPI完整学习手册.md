@@ -846,28 +846,34 @@ class UserCreate(BaseModel):
 
 ### 7.4 模型级配置 model_config
 
-通过`model_config`设置全局模型配置，替代 v1 的`class Config`。
+用 `model_config` 设置当前模型的配置，子类可继承。下例适用于 Pydantic 2.11 及以上的 2.x 版本。旧项目里的 `populate_by_name=True` 可按[配置文档](https://docs.pydantic.dev/latest/api/config/#pydantic.config.ConfigDict.populate_by_name)改为同时开启下面两项校验。
 
 |配置项|作用|
 |---|---|
 |`extra`|处理额外字段：`ignore`/`forbid`/`allow`|
 |`from_attributes`|支持从 ORM 对象转换，替代 v1 的`orm_mode`|
-|`populate_by_name`|允许同时使用字段名和别名传参|
+|`validate_by_name` 和 `validate_by_alias`|分别允许按字段名和别名输入|
 |`str_strip_whitespace`|自动去除所有字符串首尾空格|
 |`validate_assignment`|赋值时自动校验|
 
 **推荐基础模板**：
 
 ```python
+from pydantic import BaseModel, ConfigDict
+
+
 class BaseSchema(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         str_strip_whitespace=True,
         validate_assignment=True,
         from_attributes=True
     )
 ```
+
+`extra="forbid"` 会拒绝未声明的字段。若还想拒绝把字符串 `"3"` 转成整数，需要另外开启严格校验。可以用 [curl 对照实验](/python/api-contract-curl/)分别触发这两类 422。
 
 ### 7.5 核心内置方法
 
@@ -883,12 +889,16 @@ class BaseSchema(BaseModel):
 通过`@field_validator`和`@model_validator`实现复杂自定义校验：
 
 ```python
+from pydantic import BaseModel, ValidationInfo, field_validator
+
+
 class UserRegister(BaseModel):
     password: str
     confirm_password: str
 
     @field_validator("confirm_password")
-    def check_password_match(cls, value, info: ValidationInfo):
+    @classmethod
+    def check_password_match(cls, value: str, info: ValidationInfo) -> str:
         if value != info.data.get("password"):
             raise ValueError("两次密码不一致")
         return value

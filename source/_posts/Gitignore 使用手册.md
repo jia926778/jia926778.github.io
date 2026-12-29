@@ -70,7 +70,7 @@ git config --global core.excludesfile ~/.gitignore_global
 
 - **空行**：被忽略，可用于分隔不同规则组
 
-- **转义字符**：`\`用于转义特殊字符（如`*`匹配字面量`*`）
+- **转义字符**：`\`用于转义特殊字符（如`\*`匹配字面量`*`）
 
 ### 2.2 核心模式匹配
 
@@ -81,7 +81,7 @@ git config --global core.excludesfile ~/.gitignore_global
 |`?`|匹配单个任意字符|`file?.txt` 匹配 file1.txt、fileA.txt|
 |`[]`|匹配方括号内任意一个字符|`file[0-9].txt` 匹配 file0.txt 到 file9.txt|
 |`!`|否定模式（不忽略）|`!important.log` 不忽略 important.log|
-|`/`（开头）|锚定到项目根目录|`/build/` 仅匹配根目录下的 build 目录|
+|`/`（开头）|锚定到这份 .gitignore 所在的目录|`/build/` 仅匹配根目录下的 build 目录|
 |`/`（结尾）|仅匹配目录|`logs/` 仅匹配 logs 目录，不匹配 logs 文件|
 
 ### 2.3 常用模式示例
@@ -147,7 +147,9 @@ GitHub 官方维护了一个全面的`.gitignore`模板库，包含了几乎所�
 
 ### 4.1 Python 项目专用（VSCode \+ PyCharm 双支持）
 
-适用于所有 Python 项目：Django/Flask/FastAPI/ 数据分析 / 机器学习等
+用于 Django、Flask、FastAPI 和数据分析项目，复制前先核对目录含义。下面两份模板都将可选规则注释掉。对应用项目，我会保留依赖锁文件、构建包装器和 CI 配置。数据集、模型目录和通用配置名需要逐项判断，先排查敏感文件再暂存。
+
+**说明单独写一行。** 按 [Git 的匹配规则](https://git-scm.com/docs/gitignore)，`node_modules/  # 依赖` 中的空格和说明会进入模式。我在新仓库里试过，结果 `node_modules/a.js` 仍会出现在未跟踪列表中。
 
 ```gitignore
 ##############################################################################
@@ -160,30 +162,50 @@ GitHub 官方维护了一个全面的`.gitignore`模板库，包含了几乎所�
 # ==============================================
 
 # Windows 系统文件
-Thumbs.db               # Windows 缩略图缓存文件
-ehthumbs.db             # Windows 媒体缩略图缓存
-Desktop.ini             # Windows 文件夹自定义配置
-$RECYCLE.BIN/           # Windows 回收站文件夹
-*.lnk                   # Windows 快捷方式
+# Windows 缩略图缓存文件
+Thumbs.db
+# Windows 媒体缩略图缓存
+ehthumbs.db
+# Windows 文件夹自定义配置
+Desktop.ini
+# Windows 回收站文件夹
+$RECYCLE.BIN/
+# Windows 快捷方式
+*.lnk
 
 # macOS 系统文件
-.DS_Store               # macOS 文件夹视图配置（最常见的误提交文件）
-._*                     # macOS 资源分支文件（在非苹果文件系统上生成）
-.AppleDouble           # macOS 双分支文件格式
-.LSOverride            # macOS 文件夹覆盖配置
-.Trashes               # macOS 回收站
-.Spotlight-V100        # macOS  Spotlight 搜索索引
-.TemporaryItems        # macOS 临时文件
+# macOS 文件夹视图配置（最常见的误提交文件）
+.DS_Store
+# macOS 资源分支文件（在非苹果文件系统上生成）
+._*
+# macOS 双分支文件格式
+.AppleDouble
+# macOS 文件夹覆盖配置
+.LSOverride
+# macOS 回收站
+.Trashes
+# macOS  Spotlight 搜索索引
+.Spotlight-V100
+# macOS 临时文件
+.TemporaryItems
 
 # Linux 系统文件
-*~                      # 文本编辑器备份文件
-*.swp                   # Vim 交换文件
-*.swo                   # Vim 交换文件（第二个）
-*.bak                   # 通用备份文件
-*.tmp                   # 通用临时文件
-.#*                     # Emacs 自动保存文件
-.Trash-*                # Linux 回收站
-.directory              # KDE 桌面配置文件
+# 文本编辑器备份文件
+*~
+# Vim 交换文件
+*.swp
+# Vim 交换文件（第二个）
+*.swo
+# 通用备份文件
+*.bak
+# 通用临时文件
+*.tmp
+# Emacs 自动保存文件
+.#*
+# Linux 回收站
+.Trash-*
+# KDE 桌面配置文件
+.directory
 
 # ==============================================
 # 第二部分：敏感信息与临时文件（绝对不能提交！）
@@ -191,35 +213,60 @@ $RECYCLE.BIN/           # Windows 回收站文件夹
 # ==============================================
 
 # 环境变量与密钥文件
-.env                    # 通用环境变量文件（最常用）
-.env.local              # 本地环境变量（覆盖.env）
-.env.development.local  # 开发环境本地变量
-.env.test.local         # 测试环境本地变量
-.env.production.local   # 生产环境本地变量
-.env.*.local            # 所有环境的本地变量
-secrets.*               # 所有以secrets开头的密钥文件
-*.key                   # 私钥文件
-*.pem                   # PEM格式证书/密钥
-config.ini              # INI格式配置文件
-config.yaml             # YAML格式配置文件
-config.json             # JSON格式配置文件
+# 通用环境变量文件（最常用）
+.env
+# 本地环境变量（覆盖.env）
+.env.local
+# 开发环境本地变量
+.env.development.local
+# 测试环境本地变量
+.env.test.local
+# 生产环境本地变量
+.env.production.local
+# 所有环境的本地变量
+.env.*.local
+# 所有以secrets开头的密钥文件
+secrets.*
+# 私钥文件
+*.key
+# PEM格式证书/密钥
+*.pem
+# INI格式配置文件
+config.ini
+# YAML格式配置文件
+config.yaml
+# JSON格式配置文件
+config.json
 
 # 日志文件
-*.log                   # 所有.log后缀的日志文件
-*.log.*                 # 分割后的日志文件（如app.log.1）
-logs/                   # logs目录下的所有文件
-log/                    # log目录下的所有文件
-nohup.out               # nohup命令生成的输出文件
+# 所有.log后缀的日志文件
+*.log
+# 分割后的日志文件（如app.log.1）
+*.log.*
+# logs目录下的所有文件
+logs/
+# log目录下的所有文件
+log/
+# nohup命令生成的输出文件
+nohup.out
 
 # 临时与缓存文件
-*.tmp                   # 临时文件
-*.temp                  # 临时文件
-*.cache                 # 缓存文件
-*.pid                   # 进程ID文件
-*.lock                  # 锁文件
-tmp/                    # 临时目录
-temp/                   # 临时目录
-cache/                  # 缓存目录
+# 临时文件
+*.tmp
+# 临时文件
+*.temp
+# 缓存文件
+*.cache
+# 进程ID文件
+*.pid
+# 锁文件
+# *.lock
+# 临时目录
+tmp/
+# 临时目录
+temp/
+# 缓存目录
+cache/
 
 # ==============================================
 # 第三部分：Python 语言核心忽略规则
@@ -227,166 +274,276 @@ cache/                  # 缓存目录
 # ==============================================
 
 # 编译字节码文件（Python解释器自动生成）
-*.py[cod]               # 匹配.pyc、.pyo、.pyd文件
-*$py.class              # Jython编译的class文件
-*.so                    # C扩展编译的共享库文件
-.Python                 # 虚拟环境中的Python符号链接
-__pycache__/            # Python 3.2+字节码缓存目录
+# 匹配.pyc、.pyo、.pyd文件
+*.py[cod]
+# Jython编译的class文件
+*$py.class
+# C扩展编译的共享库文件
+*.so
+# 虚拟环境中的Python符号链接
+.Python
+# Python 3.2+字节码缓存目录
+__pycache__/
 
 # 打包与分发产物
-build/                  # setuptools构建目录
-dist/                   # 打包后的发布目录（包含wheel和tar.gz）
-*.egg-info/             # 包元信息目录
-.installed.cfg          # 安装记录文件
-*.egg                   # 旧格式的egg包
-MANIFEST                # 打包清单文件
-wheels/                 # wheel包存放目录
-eggs/                   # egg包存放目录
-.eggs/                  # 开发模式下的egg目录
-lib/                    # 构建生成的库目录
-lib64/                  # 64位系统构建生成的库目录
-parts/                  # zc.buildout生成的目录
-sdist/                  # 源码包构建目录
-var/                    # 变量数据目录
+# setuptools构建目录
+build/
+# 打包后的发布目录（包含wheel和tar.gz）
+dist/
+# 包元信息目录
+*.egg-info/
+# 安装记录文件
+.installed.cfg
+# 旧格式的egg包
+*.egg
+# 打包清单文件
+MANIFEST
+# wheel包存放目录
+wheels/
+# egg包存放目录
+eggs/
+# 开发模式下的egg目录
+.eggs/
+# 构建生成的库目录
+# lib/
+# 64位系统构建生成的库目录
+# lib64/
+# zc.buildout生成的目录
+parts/
+# 源码包构建目录
+sdist/
+# 变量数据目录
+var/
 
 # 虚拟环境（每个开发者本地创建，不需要提交）
-venv/                   # 最常用的虚拟环境目录名
-env/                    # 另一个常用的虚拟环境目录名
-.venv/                  # 隐藏的虚拟环境目录（推荐）
-.env/                   # 隐藏的环境目录
-ENV/                    # 大写的虚拟环境目录
-venv.bak/               # 备份的虚拟环境
-.venv.bak/              # 备份的隐藏虚拟环境
-pyvenv.cfg              # 虚拟环境配置文件
-.python-version         # pyenv版本文件
-pip-log.txt             # pip安装日志
+# 最常用的虚拟环境目录名
+venv/
+# 另一个常用的虚拟环境目录名
+env/
+# 隐藏的虚拟环境目录（推荐）
+.venv/
+# 隐藏的环境目录
+.env/
+# 大写的虚拟环境目录
+ENV/
+# 备份的虚拟环境
+venv.bak/
+# 备份的隐藏虚拟环境
+.venv.bak/
+# 虚拟环境配置文件
+pyvenv.cfg
+# pyenv版本文件
+# .python-version
+# pip安装日志
+pip-log.txt
 
 # 测试与覆盖率报告
-htmlcov/                # HTML格式的覆盖率报告
-.tox/                   # tox测试工具目录
-.nox/                   # nox测试工具目录
-.coverage               # coverage工具生成的覆盖率数据
-.coverage.*             # 分割的覆盖率数据
-coverage.xml            # XML格式的覆盖率报告
-.pytest_cache/          # pytest缓存目录
-cover/                  # 旧版coverage报告目录
-nosetests.xml           # nose测试报告
-junit.xml               # JUnit格式的测试报告
-.hypothesis/            # hypothesis测试工具缓存
+# HTML格式的覆盖率报告
+htmlcov/
+# tox测试工具目录
+.tox/
+# nox测试工具目录
+.nox/
+# coverage工具生成的覆盖率数据
+.coverage
+# 分割的覆盖率数据
+.coverage.*
+# XML格式的覆盖率报告
+coverage.xml
+# pytest缓存目录
+.pytest_cache/
+# 旧版coverage报告目录
+cover/
+# nose测试报告
+nosetests.xml
+# JUnit格式的测试报告
+junit.xml
+# hypothesis测试工具缓存
+.hypothesis/
 
 # 代码质量工具生成的文件
-.mypy_cache/            # mypy类型检查缓存
-.ruff_cache/            # ruff代码检查缓存
-.pytype/                # pytype类型检查缓存
-.pylint.d               # pylint缓存目录
-.flake8                 # flake8配置文件（可选提交）
-.isort.cfg              # isort配置文件（可选提交）
-.pre-commit-config.yaml # pre-commit配置文件（可选提交）
+# mypy类型检查缓存
+.mypy_cache/
+# ruff代码检查缓存
+.ruff_cache/
+# pytype类型检查缓存
+.pytype/
+# pylint缓存目录
+.pylint.d
+# flake8配置文件（可选提交）
+# .flake8
+# isort配置文件（可选提交）
+# .isort.cfg
+# pre-commit配置文件（可选提交）
+# .pre-commit-config.yaml
 
 # Jupyter Notebook 相关
-.ipynb_checkpoints      # Notebook检查点目录
-.ipython                # IPython配置目录
-.profile_default/       # IPython默认配置
-*.ipynb.meta            # Notebook元数据文件
+# Notebook检查点目录
+.ipynb_checkpoints
+# IPython配置目录
+.ipython
+# IPython默认配置
+.profile_default/
+# Notebook元数据文件
+*.ipynb.meta
 
 # ==============================================
 # 第四部分：常用Python框架特定规则
 # ==============================================
 
 # Django 框架
-local_settings.py       # 本地配置文件（覆盖settings.py）
-db.sqlite3              # SQLite数据库文件
-db.sqlite3-journal      # SQLite数据库日志
-media/                  # 用户上传的媒体文件
-static/                 # 静态文件目录（可选提交）
-staticfiles/            # collectstatic生成的静态文件
+# 本地配置文件（覆盖settings.py）
+local_settings.py
+# SQLite数据库文件
+db.sqlite3
+# SQLite数据库日志
+db.sqlite3-journal
+# 用户上传的媒体文件
+media/
+# 静态文件目录（可选提交）
+# static/
+# collectstatic生成的静态文件
+staticfiles/
 
 # Flask 框架
-instance/               # Flask实例目录
-.webassets-cache        # Flask-Assets缓存
+# Flask实例目录
+instance/
+# Flask-Assets缓存
+.webassets-cache
 
 # FastAPI 框架
 # FastAPI没有特殊的忽略规则，上面的通用规则已经覆盖
 
 # 数据科学与机器学习
-*.csv                   # CSV数据文件
-*.tsv                   # TSV数据文件
-*.xlsx                  # Excel文件
-*.parquet               # Parquet数据文件
-*.feather               # Feather数据文件
-*.h5                    # HDF5数据文件
-*.hdf5                  # HDF5数据文件
-*.pkl                   # Pickle序列化文件
-*.pickle                # Pickle序列化文件
-*.joblib                # Joblib序列化文件
-*.npz                   # NumPy压缩数组
-*.npy                   # NumPy数组
-data/                   # 数据目录
-dataset/                # 数据集目录
-models/                 # 训练好的模型目录
-checkpoints/            # 训练检查点目录
-results/                # 实验结果目录
-outputs/                # 输出文件目录
+# CSV数据文件
+# *.csv
+# TSV数据文件
+# *.tsv
+# Excel文件
+# *.xlsx
+# Parquet数据文件
+# *.parquet
+# Feather数据文件
+# *.feather
+# HDF5数据文件
+# *.h5
+# HDF5数据文件
+# *.hdf5
+# Pickle序列化文件
+# *.pkl
+# Pickle序列化文件
+# *.pickle
+# Joblib序列化文件
+# *.joblib
+# NumPy压缩数组
+# *.npz
+# NumPy数组
+# *.npy
+# 数据目录
+# data/
+# 数据集目录
+# dataset/
+# 训练好的模型目录
+# models/
+# 训练检查点目录
+# checkpoints/
+# 实验结果目录
+# results/
+# 输出文件目录
+# outputs/
 
 # ==============================================
 # 第五部分：开发工具忽略规则
 # ==============================================
 
 # VSCode 编辑器
-.vscode/                # VSCode项目配置目录
+# VSCode项目配置目录
+.vscode/*
 # 可选：如果团队需要统一配置，取消下面的注释
-# !.vscode/settings.json    # 共享的编辑器设置
-# !.vscode/launch.json      # 共享的调试配置
-# !.vscode/tasks.json       # 共享的任务配置
-# !.vscode/extensions.json  # 推荐的扩展列表
+# 共享的编辑器设置
+# !.vscode/settings.json
+# 共享的调试配置
+# !.vscode/launch.json
+# 共享的任务配置
+# !.vscode/tasks.json
+# 推荐的扩展列表
+# !.vscode/extensions.json
 
-*.code-workspace        # VSCode工作区文件
-.history/               # VSCode历史记录插件
-.vscode-test/           # VSCode扩展测试目录
+# VSCode工作区文件
+*.code-workspace
+# VSCode历史记录插件
+.history/
+# VSCode扩展测试目录
+.vscode-test/
 
 # PyCharm (JetBrains 系列)
-.idea/                  # JetBrains IDE项目配置目录
-*.iml                   # 模块配置文件
-*.ipr                   # 旧版项目文件
-*.iws                   # 旧版工作区文件
-out/                    # 编译输出目录
-production/             # 生产模式编译输出
-classes/                # 类文件目录
-artifacts/              # 构建产物目录
+# JetBrains IDE项目配置目录
+.idea/*
+# 模块配置文件
+*.iml
+# 旧版项目文件
+*.ipr
+# 旧版工作区文件
+*.iws
+# 编译输出目录
+out/
+# 生产模式编译输出
+production/
+# 类文件目录
+classes/
+# 构建产物目录
+artifacts/
 
 # 可选：如果团队需要统一配置，取消下面的注释
-# !.idea/runConfigurations/   # 共享的运行配置
-# !.idea/codeStyles/          # 共享的代码风格
-# !.idea/inspectionProfiles/  # 共享的代码检查配置
+# 共享的运行配置
+# !.idea/runConfigurations/
+# 共享的代码风格
+# !.idea/codeStyles/
+# 共享的代码检查配置
+# !.idea/inspectionProfiles/
 
 # ==============================================
 # 第六部分：其他常用工具
 # ==============================================
 
 # Git 相关
-*.patch                 # Git补丁文件
-*.diff                  # Git差异文件
-*.orig                  # 合并冲突时的原始文件
-*.rej                   # 合并冲突时的拒绝文件
+# Git补丁文件
+*.patch
+# Git差异文件
+*.diff
+# 合并冲突时的原始文件
+*.orig
+# 合并冲突时的拒绝文件
+*.rej
 
 # Docker 相关
-.dockerignore           # Docker忽略文件
-docker-compose.override.yml  # 本地覆盖的docker-compose配置
-docker-compose.*.yml    # 其他环境的docker-compose配置
-!docker-compose.yml     # 保留基础docker-compose配置
-!docker-compose.base.yml # 保留基础docker-compose配置
-volumes/                # Docker数据卷挂载目录
+# Docker忽略文件
+# .dockerignore
+# 本地覆盖的docker-compose配置
+docker-compose.override.yml
+# 其他环境的docker-compose配置
+# docker-compose.*.yml
+# 保留基础docker-compose配置
+!docker-compose.yml
+# 保留基础docker-compose配置
+!docker-compose.base.yml
+# Docker数据卷挂载目录
+volumes/
 
 # 包管理器（如果项目中用到前端）
-node_modules/           # Node.js依赖目录
-package-lock.json       # npm锁定文件（可选提交）
-yarn.lock               # Yarn锁定文件（可选提交）
-pnpm-lock.yaml          # pnpm锁定文件（可选提交）
+# Node.js依赖目录
+node_modules/
+# npm锁定文件（可选提交）
+# package-lock.json
+# Yarn锁定文件（可选提交）
+# yarn.lock
+# pnpm锁定文件（可选提交）
+# pnpm-lock.yaml
 ```
 
 ### 4.2 Java 项目专用（VSCode \+ IntelliJ IDEA 双支持）
 
-适用于所有 Java 项目：Spring Boot/Maven/Gradle/ 微服务等
+适用于 Spring Boot、Maven 和 Gradle 项目。保留 Wrapper 所需的文件和可公开的配置模板，实际密钥与本机覆盖配置单独排除。
 
 ```gitignore
 ##############################################################################
@@ -437,9 +594,12 @@ $RECYCLE.BIN/
 secrets.*
 *.key
 *.pem
-*.jks                   # Java密钥库文件
-*.keystore              # Java密钥库
-*.truststore            # Java信任库
+# Java密钥库文件
+*.jks
+# Java密钥库
+*.keystore
+# Java信任库
+*.truststore
 config.ini
 config.yaml
 config.json
@@ -456,7 +616,7 @@ nohup.out
 *.temp
 *.cache
 *.pid
-*.lock
+# *.lock
 tmp/
 temp/
 cache/
@@ -466,75 +626,115 @@ cache/
 # ==============================================
 
 # 编译产物
-*.class                 # Java字节码文件
-*.jar                   # JAR包文件
-*.war                   # WAR包文件
-*.ear                   # EAR包文件
-*.nar                   # NAR包文件
-*.zip                   # 压缩包
-*.tar.gz                # tar.gz压缩包
-*.rar                   # rar压缩包
-*.7z                    # 7z压缩包
+# Java字节码文件
+*.class
+# JAR包文件
+*.jar
+# WAR包文件
+*.war
+# EAR包文件
+*.ear
+# NAR包文件
+*.nar
+# 压缩包
+*.zip
+# tar.gz压缩包
+*.tar.gz
+# rar压缩包
+*.rar
+# 7z压缩包
+*.7z
 
 # 构建目录
-target/                 # Maven默认构建输出目录（最重要）
-build/                  # Gradle默认构建输出目录
-bin/                    # 旧版IDE的二进制目录
-out/                    # IDEA默认编译输出目录
-gen/                    # 生成的源代码目录
-generated/              # 通用生成代码目录
-generated-sources/      # Maven生成的源代码
-generated-test-sources/ # Maven生成的测试源代码
+# Maven默认构建输出目录（最重要）
+target/
+# Gradle默认构建输出目录
+build/
+# 旧版IDE的二进制目录
+# bin/
+# IDEA默认编译输出目录
+out/
+# 生成的源代码目录
+gen/
+# 通用生成代码目录
+generated/
+# Maven生成的源代码
+generated-sources/
+# Maven生成的测试源代码
+generated-test-sources/
 
 # ==============================================
 # 第四部分：构建工具特定规则
 # ==============================================
 
 # Maven 构建工具
-.mvn/                       # Maven wrapper目录
-!/.mvn/wrapper/maven-wrapper.jar        # 保留Maven wrapper JAR
-!/.mvn/wrapper/maven-wrapper.properties # 保留Maven wrapper配置
-dependency-reduced-pom.xml  # 依赖精简后的pom文件
-buildNumber.properties      # 构建号属性文件
-.mvn/timing.properties      # Maven计时属性
+# Maven wrapper目录
+# .mvn/
+# 保留Maven wrapper JAR
+!/.mvn/wrapper/maven-wrapper.jar
+# 保留Maven wrapper配置
+!/.mvn/wrapper/maven-wrapper.properties
+# 依赖精简后的pom文件
+dependency-reduced-pom.xml
+# 构建号属性文件
+buildNumber.properties
+# Maven计时属性
+.mvn/timing.properties
 
 # Gradle 构建工具
-.gradle/                    # Gradle缓存目录
-!gradle/wrapper/gradle-wrapper.jar          # 保留Gradle wrapper JAR
-!gradle/wrapper/gradle-wrapper.properties   # 保留Gradle wrapper配置
-.gradletasknamecache        # Gradle任务名缓存
+# Gradle缓存目录
+.gradle/
+# 保留Gradle wrapper JAR
+!gradle/wrapper/gradle-wrapper.jar
+# 保留Gradle wrapper配置
+!gradle/wrapper/gradle-wrapper.properties
+# Gradle任务名缓存
+.gradletasknamecache
 
 # ==============================================
 # 第五部分：常用Java框架特定规则
 # ==============================================
 
 # Spring Boot 框架
-application-*.properties  # 特定环境的配置文件
-application-*.yml         # 特定环境的YAML配置
-application-*.yaml        # 特定环境的YAML配置
-bootstrap-*.properties    # Spring Cloud引导配置
-bootstrap-*.yml           # Spring Cloud引导YAML
-bootstrap-*.yaml          # Spring Cloud引导YAML
+# 特定环境的配置文件
+application-*.properties
+# 特定环境的YAML配置
+application-*.yml
+# 特定环境的YAML配置
+application-*.yaml
+# Spring Cloud引导配置
+bootstrap-*.properties
+# Spring Cloud引导YAML
+bootstrap-*.yml
+# Spring Cloud引导YAML
+bootstrap-*.yaml
 
 # Hibernate 框架
-hibernate.properties    # Hibernate配置文件
-hibernate.cfg.xml       # Hibernate XML配置
+# Hibernate配置文件
+hibernate.properties
+# Hibernate XML配置
+hibernate.cfg.xml
 
 # MyBatis 框架
-mybatis-config.xml      # MyBatis主配置文件
+# MyBatis主配置文件
+mybatis-config.xml
 
 # Tomcat 服务器
-tomcat.ports            # Tomcat端口配置
-tomcat-users.xml        # Tomcat用户配置
-server.xml              # Tomcat服务器配置
-context.xml             # Tomcat上下文配置
+# Tomcat端口配置
+tomcat.ports
+# Tomcat用户配置
+tomcat-users.xml
+# Tomcat服务器配置
+server.xml
+# Tomcat上下文配置
+context.xml
 
 # ==============================================
 # 第六部分：开发工具忽略规则
 # ==============================================
 
 # VSCode 编辑器
-.vscode/
+.vscode/*
 # 可选：如果团队需要统一配置，取消下面的注释
 # !.vscode/settings.json
 # !.vscode/launch.json
@@ -546,7 +746,7 @@ context.xml             # Tomcat上下文配置
 .vscode-test/
 
 # IntelliJ IDEA (JetBrains 系列)
-.idea/
+.idea/*
 *.iml
 *.ipr
 *.iws
@@ -567,7 +767,7 @@ com_crashlytics_export_strings.xml
 crashlytics.properties
 crashlytics-build.properties
 fabric.properties
-lint.xml
+# lint.xml
 
 # ==============================================
 # 第七部分：其他常用工具
@@ -580,21 +780,27 @@ lint.xml
 *.rej
 
 # Docker 相关
-.dockerignore
+# .dockerignore
 docker-compose.override.yml
-docker-compose.*.yml
+# docker-compose.*.yml
 !docker-compose.yml
 !docker-compose.base.yml
 volumes/
 
 # CI/CD 相关
-.github/
-!.github/workflows/     # 保留GitHub Actions工作流
-!.github/actions/       # 保留GitHub Actions自定义动作
-.gitlab-ci.yml          # GitLab CI配置
-.travis.yml             # Travis CI配置
-.circleci/              # CircleCI配置
-.jenkinsfile            # Jenkins配置
+# .github/
+# 保留GitHub Actions工作流
+!.github/workflows/
+# 保留GitHub Actions自定义动作
+!.github/actions/
+# GitLab CI配置
+# .gitlab-ci.yml
+# Travis CI配置
+# .travis.yml
+# CircleCI配置
+# .circleci/
+# Jenkins配置
+# .jenkinsfile
 ```
 
 ## 五、高级技巧与最佳实践
@@ -663,7 +869,18 @@ git check-ignore -v filename
 git check-ignore -v *.log
 ```
 
-`-v`参数会显示是哪个规则导致文件被忽略。
+`-v` 会打印最后匹配的规则，带 `!` 的输出可能恰恰表示这个文件被保留。已经跟踪的文件可以加 `--no-index` 检查规则本身。
+
+在一份空的练习仓库根目录放入上述任一模板，将 `# !.vscode/launch.json` 改成 `!.vscode/launch.json`。用下面的例子对照。
+
+```bash
+mkdir -p .vscode
+touch .vscode/launch.json .vscode/local.json
+git check-ignore -v --no-index .vscode/launch.json .vscode/local.json
+git status --short --untracked-files=all
+```
+
+`status` 应当列出 `launch.json`，并忽略 `local.json`。如果先忽略了整个 `.vscode/`，Git 就不会再进入它检查子文件。准备共享[调试配置](/python/debug-pytest/)前，别忘了检查绝对路径、环境变量和令牌。
 
 ### 6.3 否定模式不生效
 
@@ -672,7 +889,7 @@ git check-ignore -v *.log
 ```bash
 # 错误写法
 logs/
-!logs/important.log  # 不生效，因为logs目录已被忽略
+!logs/important.log
 
 # 正确写法
 logs/*
@@ -689,7 +906,7 @@ logs/*
 
 ## 核心知识点速览
 
-- `.gitignore` 是 Git 中用于指定忽略文件的纯文本配置文件，可防止敏感数据和临时文件被提交
+- `.gitignore` 是 Git 中用于指定忽略文件的纯文本配置文件，能减少误提交，无法清除已提交的密钥或阻止强制暂存
 
 - Git 忽略机制分为项目级、本地级、全局级三个级别，分别适用于不同场景
 
