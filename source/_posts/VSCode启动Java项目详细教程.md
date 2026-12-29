@@ -1,8 +1,8 @@
 ---
 title: VSCode启动Java项目教程
 date: 2026-05-02 19:30:00
-tags: [VSCode, 工具使用, java]
-categories: 工具使用
+tags: [VSCode, Java]
+categories: Java
 toc: true
 ---
 

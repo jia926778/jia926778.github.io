@@ -1,8 +1,8 @@
 ---
 title: VS Code Data Wrangler使用教程
 date: 2026-04-15 10:30:00
-tags: [VS Code, 工具使用, Data Wrangler, 数据分析]
-categories: 工具使用
+tags: [VSCode, Data Wrangler, 数据分析]
+categories: Python
 toc: true
 ---
 

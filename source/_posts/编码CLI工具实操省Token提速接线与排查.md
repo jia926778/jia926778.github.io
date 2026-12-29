@@ -2,7 +2,7 @@
 title: 编码 CLI 工具实操：省 Token、提速、接线与排查
 date: 2026-10-20 10:10:00
 tags: [CLI, 编码工具, Codex, Claude Code, OpenCode, Token优化, 前缀缓存, 多工具协作]
-categories: 工具使用
+categories: AI
 toc: true
 ---
 

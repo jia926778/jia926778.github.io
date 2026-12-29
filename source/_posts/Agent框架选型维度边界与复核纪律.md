@@ -2,7 +2,7 @@
 title: Agent 框架选型：维度、边界与复核纪律
 date: 2026-10-19 20:30:00
 tags: [Agent, 框架选型, LangGraph, 编排, 工程边界, 复核纪律, 代码图谱]
-categories: Agent
+categories: AI
 toc: true
 ---
 

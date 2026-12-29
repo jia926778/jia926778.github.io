@@ -1,8 +1,8 @@
 ---
 title: Agent 岗面试题精选与答法
 date: 2026-12-14 20:00:00
-tags: [Agent, 面试题, 上下文工程, 长期记忆, ReAct, 重试, 评估, LangChain, MCP, LangGraph, 工具调用, AgenticRAG, 工程指标]
-categories: 面试
+tags: [Agent, 面试题, 上下文工程, 长期记忆, ReAct, 重试, 评估, LangChain, MCP, LangGraph, 工具调用, Agentic RAG, 工程指标]
+categories: AI
 toc: true
 ---
 

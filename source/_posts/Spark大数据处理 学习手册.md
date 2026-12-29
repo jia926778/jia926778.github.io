@@ -2,7 +2,7 @@
 title: Spark大数据处理 学习手册
 date: 2026-05-07 18:30:00
 tags: [Spark, 大数据处理, Agent]
-categories: 数据处理
+categories: Python
 toc: true
 ---
 

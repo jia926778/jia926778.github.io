@@ -1,8 +1,8 @@
 ---
 title: Kubernetes（K8s）学习手册
 date: 2026-04-30 19:30:00
-tags: [K8s, 技术分享, Kubernetes]
-categories: 工具使用
+tags: [Kubernetes]
+categories: 工具与基础
 toc: true
 ---
 # Kubernetes（K8s）全栈学习手册

@@ -2,7 +2,7 @@
 title: Agent 认知、选型与落地观察
 date: 2026-10-21 21:00:00
 tags: [Agent, 认知, 选型, 趋势, 多角色, 决策方法, 产品观察]
-categories: Agent
+categories: AI
 toc: true
 ---
 

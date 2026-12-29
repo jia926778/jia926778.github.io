@@ -1,8 +1,8 @@
 ---
 title: LLM Wiki 学习手册
 date: 2026-05-08 19:30:00
-tags: [LLM, 技术分享, AI大模型]
-categories: Agent
+tags: [LLM, 大模型]
+categories: AI
 toc: true
 ---
 

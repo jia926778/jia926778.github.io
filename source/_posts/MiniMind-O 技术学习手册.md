@@ -1,7 +1,7 @@
 ---
 title: MiniMind-O 学习手册
 date: 2026-05-08 14:30:00
-tags: [MiniMind-O, 多模态, AI大模型]
+tags: [MiniMind-O, 多模态, 大模型]
 categories: AI
 toc: true
 ---

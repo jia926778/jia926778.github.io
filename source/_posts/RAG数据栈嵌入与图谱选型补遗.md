@@ -2,7 +2,7 @@
 title: RAG 数据栈、嵌入与图谱选型补遗
 date: 2026-10-20 11:10:00
 tags: [数据栈, 语义层, 嵌入模型, 知识图谱, 缓存, 分块, GraphRAG]
-categories: RAG
+categories: AI
 toc: true
 ---
 

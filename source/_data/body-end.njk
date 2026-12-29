@@ -1,0 +1,19 @@
+<!-- 自定义脚本注入到 body 末尾：本地搜索命中后滚动到首个关键词位置 -->
+<script>
+(function () {
+  function scrollToHit() {
+    // 仅定位正文内的搜索高亮关键词，排除搜索弹窗自身
+    var mark = document.querySelector('.post-body .search-keyword');
+    if (mark) {
+      mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+  function schedule() {
+    // 插件高亮为同步插入 <mark>，这里延时两帧等待渲染完成后再定位
+    setTimeout(scrollToHit, 120);
+    setTimeout(scrollToHit, 400);
+  }
+  document.addEventListener('DOMContentLoaded', schedule);
+  document.addEventListener('pjax:success', schedule);
+})();
+</script>

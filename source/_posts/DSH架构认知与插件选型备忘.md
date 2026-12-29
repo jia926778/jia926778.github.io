@@ -2,7 +2,7 @@
 title: DSH（DeepSeek Harness）架构认知与插件选型备忘
 date: 2026-12-29 10:20:00
 tags: [DSH, DeepSeek Harness, Agent, 插件, Cordis, AI 编程工具]
-categories: Agent
+categories: AI
 toc: true
 ---
 

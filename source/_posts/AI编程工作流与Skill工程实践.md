@@ -1,8 +1,8 @@
 ---
 title: AI 编程工作流与 Skill 工程实践
 date: 2026-10-19 22:10:00
-tags: [AI编程, CLI, Skill, 工作流, BDD, 代码审查, 提示词]
-categories: 工具使用
+tags: [AI编程, CLI, Skill, 工作流, BDD, 代码审查, 提示工程]
+categories: AI
 toc: true
 ---
 

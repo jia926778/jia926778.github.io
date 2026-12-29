@@ -1,8 +1,8 @@
 ---
 title: Obsidian知识管理 学习手册
 date: 2026-05-05 18:30:00
-tags: [Obsidian, 工具使用, Agent]
-categories: 工具使用
+tags: [Obsidian, Agent]
+categories: 工具与基础
 toc: true
 ---
 

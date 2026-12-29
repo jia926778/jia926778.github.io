@@ -2,7 +2,7 @@
 title: AI 内容生产工具链与合规边界
 date: 2026-10-20 09:10:00
 tags: [内容生产, AI视频, 分发, 合规, 版权, 变现, 工具链]
-categories: 工具使用
+categories: AI
 toc: true
 ---
 

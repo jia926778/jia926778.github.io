@@ -1,8 +1,8 @@
 ---
 title: claude-tap技术文档
 date: 2026-05-17 19:30:00
-tags: [Claude Code, 技术分享, claude-tap, AI 编程, cc代理分析工具]
-categories: 工具使用
+tags: [Claude Code, AI编程]
+categories: AI
 toc: true
 ---
 # claude-tap技术文档

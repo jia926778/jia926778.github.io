@@ -2,7 +2,7 @@
 title: 内网网络、团队 Agent 服务与后端排障补遗
 date: 2026-10-20 10:40:00
 tags: [内网, NAT, 桥接, 端口转发, Agent服务, PostgreSQL扩展, API调试, 爬虫合规, 工程工具]
-categories: 工具使用
+categories: AI
 toc: true
 ---
 

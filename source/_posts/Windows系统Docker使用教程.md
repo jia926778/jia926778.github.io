@@ -1,8 +1,8 @@
 ---
 title: Windows系统Docker使用教程
 date: 2026-04-16 21:30:00
-tags: [Docker, 技术分享, AI大模型]
-categories: 工具使用
+tags: [Docker, 大模型]
+categories: 工具与基础
 toc: true
 ---
 # Windows系统Docker使用教程

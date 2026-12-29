@@ -1,8 +1,8 @@
 ---
 title: VSCode快捷键
 date: 2026-05-01 18:30:00
-tags: [VSCode, 工具使用, 快捷键]
-categories: 工具使用
+tags: [VSCode, 快捷键]
+categories: 工具与基础
 toc: true
 ---
 

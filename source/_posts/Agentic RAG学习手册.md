@@ -1,8 +1,8 @@
 ---
 title: Agentic RAG学习手册
 date: 2026-04-21 12:30:00
-tags: [Agentic RAG, 技术分享, RAG]
-categories: Agentic RAG
+tags: [Agentic RAG, RAG]
+categories: AI
 toc: true
 ---
 # Agentic RAG学习手册

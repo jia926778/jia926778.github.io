@@ -1,8 +1,8 @@
 ---
 title: Gitignore 使用手册
 date: 2026-05-11 13:30:00
-tags: [.gitignore, 工具使用, git]
-categories: 工具使用
+tags: [gitignore, Git]
+categories: 工具与基础
 toc: true
 ---
 # Gitignore 使用手册

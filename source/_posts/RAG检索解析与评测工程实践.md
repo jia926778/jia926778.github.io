@@ -1,8 +1,8 @@
 ---
 title: RAG 检索、解析与评测工程实践
 date: 2026-10-19 21:10:00
-tags: [RAG, 检索, GraphRAG, 文档解析, 评测, 向量库, 知识库]
-categories: Agent
+tags: [RAG, 检索, GraphRAG, 文档解析, 评测, 向量数据库, 知识库]
+categories: AI
 toc: true
 ---
 

@@ -2,7 +2,7 @@
 title: DSH 升级运维、多设备接入与团队技能平台落地备忘
 date: 2026-12-29 10:25:00
 tags: [DSH, DeepSeek Harness, Agent, 运维, 多设备, 技能平台, 团队协作]
-categories: Agent
+categories: AI
 toc: true
 ---
 

@@ -2,7 +2,7 @@
 title: 企业级 Agent 架构、答案治理与协同工作台
 date: 2026-10-20 21:00:00
 tags: [Agent, 企业架构, 答案治理, 工作台, 审计, 选型, 多工具协同]
-categories: Agent
+categories: AI
 toc: true
 ---
 

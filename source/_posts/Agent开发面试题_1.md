@@ -1,8 +1,8 @@
 ---
 title: Agent开发面试题
 date: 2026-05-16 13:30:00
-tags: [Agent开发面试题, 面试题, Agent, AI]
-categories: 面试
+tags: [面试题, Agent, AI]
+categories: AI
 toc: true
 ---
 

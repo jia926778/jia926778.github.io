@@ -1,8 +1,8 @@
 ---
 title: Linux系统学习手册
 date: 2026-03-24 20:30:00
-tags: [Linux, 技术分享, Linux系统]
-categories: Linux
+tags: [Linux]
+categories: 工具与基础
 toc: true
 ---
 # Linux系统学习手册

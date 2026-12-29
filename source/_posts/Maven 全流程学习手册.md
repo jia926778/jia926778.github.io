@@ -1,8 +1,8 @@
 ---
 title: Maven 学习手册
 date: 2026-04-26 19:30:00
-tags: [java, 技术分享, Maven]
-categories: java
+tags: [Java, Maven]
+categories: Java
 toc: true
 ---
 # Maven 全流程学习手册

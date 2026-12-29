@@ -1,8 +1,8 @@
 ---
 title: MinerU 文档解析引擎 学习手册
 date: 2026-04-22 18:30:00
-tags: [MinerU, RAG技术问答, AI大模型]
-categories: Agent
+tags: [MinerU, RAG, 大模型]
+categories: AI
 toc: true
 ---
 

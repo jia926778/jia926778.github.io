@@ -2,7 +2,7 @@
 title: 用 AI 自学技术的方法与边界
 date: 2026-10-20 09:40:00
 tags: [自学, AI学习, 思维模型, 做中学, 自测, 知识管理]
-categories: 工具使用
+categories: AI
 toc: true
 ---
 

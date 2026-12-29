@@ -1,8 +1,8 @@
 ---
 title: Git 协作与提交证据纪律备忘
 date: 2026-10-20 11:40:00
-tags: [Git, 版本控制, gitignore, 提交证据, 协作纪律]
-categories: 工具使用
+tags: [Git, gitignore, 提交证据, 协作纪律]
+categories: 工具与基础
 toc: true
 ---
 

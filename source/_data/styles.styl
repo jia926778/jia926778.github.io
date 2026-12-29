@@ -35,6 +35,32 @@ html[data-theme="dark"] {
   --code-text: #ffffff;
 }
 
+/* hexo-next-darkmode (darkmode-js) 手动切换会把 class 加到 <body> 上，
+   与上面 html[data-theme="dark"] 选择器不匹配，需在此同步覆盖暗色变量，
+   否则主内容区 / 侧边栏仍取浅色变量，出现浅色文字配浅色背景的错乱。 */
+body.darkmode--activated,
+html.darkmode--activated {
+  --text-primary: #ffffff;
+  --text-secondary: #a0a0a0;
+  --text-tertiary: #808080;
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #1a1a1a;
+  --bg-tertiary: #2a2a2a;
+  --border-color: #333333;
+  --border-light: #2a2a2a;
+  --accent-color: #7c73ff;
+  --accent-hover: #9589ff;
+  --code-bg: #1a1a1a;
+  --code-text: #ffffff;
+}
+
+/* 暗色下：主内容区 / 侧边栏背景显式取暗色变量，避免 darkmode-js 反色滤镜残留 */
+body.darkmode--activated .main-inner,
+body.darkmode--activated .sidebar-inner,
+body.darkmode--activated .site-nav {
+  background: var(--bg-primary);
+}
+
 /* 同时支持 prefers-color-scheme 媒体查询（自动深色模式） */
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {

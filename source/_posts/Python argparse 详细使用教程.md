@@ -1,8 +1,8 @@
 ---
 title: argparse 使用教程
 date: 2026-04-24 12:30:00
-tags: [argparse, Python, 模型微调]
-categories: Agent
+tags: [argparse, Python, 微调]
+categories: Python
 toc: true
 ---
 # Python argparse 详细使用教程

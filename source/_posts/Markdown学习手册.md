@@ -1,8 +1,8 @@
 ---
 title: Markdown学习手册
 date: 2026-03-21 18:30:00
-tags: [Markdown, 技术分享, md文件]
-categories: 工具使用
+tags: [Markdown]
+categories: 工具与基础
 toc: true
 ---
 

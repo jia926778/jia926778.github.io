@@ -1,8 +1,8 @@
 ---
 title: Everything Claude Code (ECC) 学习手册
 date: 2026-05-16 21:30:00
-tags: [Claude Code plugin, 技术分享, ECC, Everything Claude Code, AI 编程, cc插件]
-categories: 工具使用
+tags: [Claude Code, Everything Claude Code, AI编程]
+categories: AI
 toc: true
 ---
 # Everything Claude Code (ECC) 学习手册

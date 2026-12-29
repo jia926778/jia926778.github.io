@@ -1,8 +1,8 @@
 ---
 title: DeepAgents开发实战完整手册
 date: 2026-04-15 13:30:00
-tags: [大模型框架, agent框架, AI大模型开发]
-categories: Agent
+tags: [大模型框架, Agent, 大模型]
+categories: AI
 toc: true
 ---
 

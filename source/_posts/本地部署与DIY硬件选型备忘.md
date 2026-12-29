@@ -2,7 +2,7 @@
 title: 本地部署与 DIY 硬件选型备忘
 date: 2026-10-19 23:30:00
 tags: [本地部署, 显存, 显卡, ESP32, 嵌入式, Linux, 硬件选型, DIY]
-categories: 硬件
+categories: 工具与基础
 toc: true
 ---
 

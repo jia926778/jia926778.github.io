@@ -1,8 +1,8 @@
 ---
 title: MySQL 学习教程
 date: 2026-03-21 18:30:00
-tags: [MySQL, 技术分享, 关系型数据库, DB]
-categories: 数据库
+tags: [MySQL, 数据库]
+categories: Java
 toc: true
 ---
 

@@ -1,8 +1,8 @@
 ---
 title: FastAPI学习手册
 date: 2026-04-28 19:30:00
-tags: [python, 技术分享, FastAPI]
-categories: python
+tags: [Python, FastAPI]
+categories: Python
 toc: true
 ---
 # FastAPI完整学习手册

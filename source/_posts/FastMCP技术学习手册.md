@@ -1,8 +1,8 @@
 ---
 title: FastMCP学习手册
 date: 2026-05-03 19:30:00
-tags: [Agent, 技术分享, FastMCP]
-categories: Agent
+tags: [Agent, FastMCP]
+categories: AI
 toc: true
 ---
 # FastMCP技术学习手册

@@ -1,8 +1,8 @@
 ---
 title: Claude Code 学习手册
 date: 2026-05-17 22:30:00
-tags: [Claude Code, cc, AI开发工具, AI coding, Claude]
-categories: 工具使用
+tags: [Claude Code, AI编程, Claude]
+categories: AI
 toc: true
 ---
 # Claude Code 学习手册

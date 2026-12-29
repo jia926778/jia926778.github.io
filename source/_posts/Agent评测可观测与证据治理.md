@@ -2,7 +2,7 @@
 title: Agent 评测、可观测与证据治理
 date: 2026-10-19 21:00:00
 tags: [Agent, 评测, 可观测, 证据治理, 金标, 验收, 审计]
-categories: Agent
+categories: AI
 toc: true
 ---
 

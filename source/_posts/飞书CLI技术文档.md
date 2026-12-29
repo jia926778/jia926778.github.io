@@ -1,8 +1,8 @@
 ---
 title: 飞书CLI技术文档
 date: 2026-05-17 20:20:00
-tags: [飞书cli, 技术分享, cli, AI 编程]
-categories: 工具使用
+tags: [CLI, AI编程]
+categories: 工具与基础
 toc: true
 ---
 # 飞书CLI技术文档

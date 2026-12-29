@@ -1,8 +1,8 @@
 ---
 title: MCP、Skills 与工具调用工程实践
 date: 2026-10-18 21:00:00
-tags: [Agent, MCP, Skills, 工具调用, ReAct, 重试, 工作流, 浏览器自动化]
-categories: Agent
+tags: [Agent, MCP, Skill, 工具调用, ReAct, 重试, 工作流, 浏览器自动化]
+categories: AI
 toc: true
 ---
 
