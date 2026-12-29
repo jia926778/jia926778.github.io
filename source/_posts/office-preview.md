@@ -1,6 +1,7 @@
 ---
 title: VS Code 打开 Office 文件时，怎么判断是扩展冲突还是内容没读全？
-date: 2026-12-29 16:09:00
+date: 2026-10-19
+updated: 2026-12-29 16:09:00
 permalink: tools/office-preview/
 categories: 工程实践
 tags: [VS Code, 文档解析, Markdown]

@@ -1,0 +1,23 @@
+{
+  "name": "dsh-box-demo",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "main": "index.mjs",
+  "files": [
+    "index.mjs",
+    "cordis.patch.yml"
+  ],
+  "engines": {
+    "dsh": "0.4.0-rc.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "0.4.0-rc.1",
+    "@deepseek-ai/schemastery": "3.21.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

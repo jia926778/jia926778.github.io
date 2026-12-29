@@ -1,14 +1,15 @@
 ---
 title: 我的 DSH 使用笔记 · 从一次升级到给团队做 Agent
-date: 2026-12-29 13:47:00
+date: 2026-11-06 23:40:39
+updated: 2026-12-29 13:47:00
 permalink: dsh/
 tags: [DSH, Agent]
 categories: AI
-description: 从升级、插件到团队协作，按手上的问题选择阅读路线，附一份最小验证样例。
+description: 从日常使用到插件开发，按问题选读。附 0.4.0-rc.1 的本地样例、故障复现和工具回放。
 toc: true
 ---
 
-*2026-12-29 · DeepSeek Harness 0.4.0-rc.1 · 以 npm 安装的 Web 版为主*
+*2026-12-29 复核 · DeepSeek Harness 0.4.0-rc.1 · 以 npm 安装的 Web 版为主*
 
 我最初给 DSH 列过两张清单。一张写着“升级完要装回来的插件”，另一张写着“清理时可以删掉的东西”。后来我发现，卸掉一个桌宠，画面里的鲸鱼还在。换个版本跑一次 Web，页面还没打开，工作区格式却已经变了。
 
@@ -27,6 +28,11 @@ toc: true
 | 手机看进度，另一台电脑跑测试 | [05 · 手机管两台 Mac，Windows 替我跑测试](/dsh/remote/) | 原生配对、鸿蒙客户端、SSH 镜像、多机任务验收 |
 | 同事还在用其他 AI 工具 | [06 · 把共享技能、ERP 和员工额度接起来](/dsh/team/) | 技能同步、自动记忆、机器人、身份隔离和并发配额 |
 | 不知道该不该加插件 | [选型指南 · 从 71 个候选到 16 个选择](/dsh/plugins/) | 4 项优先试用、8 项按需选择、4 项自建服务实测，附[八组搭配实测](/dsh/plugins/#pairs) |
+| 想照技术文档开发第一个插件 | [07 · Web 打开了，为什么插件没加载](/dsh/develop/) | npm 独立工程、相对路径、配置和热重载 |
+| 写好了工具，怎样证明它真的执行了 | [08 · 从装箱工具跟到会话事件](/dsh/tool/) | 6 组自动检查、参数错误、无需密钥的适配器 |
+| 要分发给同事，或改成程序调用 | [09 · 打包、PTC 和框架查错](/dsh/framework/) | 安装、覆盖、卸载和 Native 与 PTC 对照 |
+
+这份目录按系列最早的一段讨论归档。各篇沿用主要讨论或参考文档的日期，文中标注的版本和实验结论以复核日为准。照着技术文档动手的读者可以直接从 [07 的独立实验目录](/dsh/develop/#lab) 开始。
 
 ## 初次接触 DSH，可以先做一个五分钟实验
 
@@ -37,7 +43,7 @@ DeepSeek Harness 是一套用 Cordis 组合插件的开源智能体框架。日�
 从没装过的读者，先看[官方安全说明](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/SAFETY.zh.md)和[运行环境要求](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/apps/cli/package.json)。这个版本要求 Node.js `^24.22.3 || >=26.13.1`。在新建的空测试目录里，用指定版本启动 Web。
 
 ```bash
-npx @deepseek-ai/dsh@0.4.0-rc.1 web --no-open
+npx @deepseek-ai/dsh@0.4.0-rc.1 web --no-open --host 127.0.0.1 --port 0
 ```
 
 打开本机终端给出的地址，按[模型指南](/dsh/models/)配置一个有权使用的模型，选择测试目录作为工作区。新建一个 `产品说明.txt`，只写一句“演示款 A 支持英语和法语”。然后问一个故意缺信息的问题。

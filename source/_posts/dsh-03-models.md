@@ -1,6 +1,7 @@
 ---
 title: 在 DSH 里选到了模型，钱从哪儿扣？
-date: 2026-12-29 13:42:00
+date: 2026-12-25 10:52:24
+updated: 2026-12-29 13:42:00
 permalink: dsh/models/
 tags: [DSH, 大模型]
 categories: AI
@@ -8,7 +9,7 @@ description: 区分订阅、API 和代理服务，用账单与请求记录核对
 toc: true
 ---
 
-*2026-12-29 · DeepSeek Harness 0.4.0-rc.1 · 方舟 Agent Plan、百炼、OpenCode Go 与 ChatGPT*
+*2026-12-29 复核 · DeepSeek Harness 0.4.0-rc.1 · 方舟 Agent Plan、百炼、OpenCode Go 与 ChatGPT*
 
 如果我只想确认方舟套餐能不能用，我会先关掉模型选择器，去看服务商的用量页。
 

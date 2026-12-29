@@ -1,6 +1,7 @@
 ---
 title: 我怎样用 Python 和 AI 给 Obsidian 笔记去重，保住原来的链接
-date: 2026-12-29 15:44:00
+date: 2026-10-19
+updated: 2026-12-29 15:44:00
 permalink: ai/obsidian-note-review/
 categories: AI
 tags: [Obsidian, 知识管理, AI编程]

@@ -1,6 +1,7 @@
 ---
 title: 给 Codex 和 Claude Code 接同一个 MCP 工具，如何确认它真的能用？
-date: 2026-12-29 16:10:00
+date: 2026-10-19
+updated: 2026-12-29 16:10:00
 permalink: ai/mcp-two-clients/
 categories: AI
 tags: [MCP, AI编程, CLI]

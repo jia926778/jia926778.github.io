@@ -1,6 +1,7 @@
 ---
 title: 团队还在用 Codex、WorkBuddy，DSH 怎么接进来？
-date: 2026-12-29 13:45:00
+date: 2026-11-13 10:12:30
+updated: 2026-12-29 13:45:00
 permalink: dsh/team/
 tags: [DSH, Skill, Agent]
 categories: AI
@@ -8,7 +9,7 @@ description: 从技能同步到 Matrix 机器人，区分已验证的功能与�
 toc: true
 ---
 
-*2026-12-29 · DeepSeek Harness 0.4.0-rc.1 · 一个外贸团队的试点设计*
+*2026-12-29 复核 · DeepSeek Harness 0.4.0-rc.1 · 一个外贸团队的试点设计*
 
 假设客服收到一句话，“我买的这台机器能切换到西班牙语吗？”
 
@@ -190,7 +191,7 @@ dsh plugin --profile web add @xmanrui/dsh-im@5.16.2
 | 当前员工无权查看 | 业务服务拒绝，记录审计事件 | 仅提示转授权人员处理 |
 | ERP 超时 | 返回暂不可用 | 明确说明尚未核实，避免写成“查无此设备” |
 
-能用现成受控工具或 MCP 服务的地方，我会先复用。需要 DSH 的生命周期、专用审批或界面时，再从[第一个 Cordis 插件](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/index.zh.md)开始。注册逻辑放在 `apply(ctx)`，把实际查询和样例测试留在独立业务服务。即使宿主 API 变动，也能单独检查查询结果有没有变。
+能用现成受控工具或 MCP 服务的地方，我会先复用。需要 DSH 的生命周期、专用审批或界面时，再从[第一个 Cordis 插件](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/index.zh.md)开始。用 npm 安装的读者可以从[独立开发目录](/dsh/develop/)开始，再看[怎样让同事安装并验收](/dsh/framework/)。注册逻辑放在 `apply(ctx)`，把实际查询和样例测试留在独立业务服务。即使宿主 API 变动，也能单独检查查询结果有没有变。
 
 维护已有插件时，我会优先查这三处。
 

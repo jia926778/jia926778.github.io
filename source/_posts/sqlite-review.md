@@ -1,12 +1,15 @@
 ---
 title: 用 DBeaver 看 SQLite 前，先确认打开的是哪一份数据库
-date: 2026-12-29 16:07:00
+date: 2026-12-14
+updated: 2026-12-29 16:07:00
 permalink: tools/sqlite-review/
 categories: 工程实践
 tags: [数据库, 后端, RAG]
 description: 用 Python 演示错误路径为何产生空库，创建一致性快照，再用 SQL 核对表、行数与零值。
 toc: true
 ---
+
+*原会话在 2026 年 10 月 19 日之前，存档只保留了标题。这里按收录该标题的文档日期归档，操作与版本以更新日的实测为准。*
 
 打开一个叫 `chroma.sqlite3` 的文件，左侧一张表都没有。是数据被删了，还是打开了另一个同名文件？我会先把检验办法放到只有两条记录的 SQLite 样本上试一遍。
 
