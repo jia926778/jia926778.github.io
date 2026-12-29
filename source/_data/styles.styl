@@ -855,3 +855,77 @@ html[data-theme="dark"] .highlight .line .hljs-subst,
 html[data-theme="dark"] .highlight .line .hljs-params {
   color: var(--code-text);
 }
+
+.posts-expand .post-meta-container .post-description {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 10px;
+}
+
+.search-popup {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  transition-duration: .15s;
+}
+
+.search-pop-overlay { transition-duration: .15s; }
+.search-popup .search-result-container {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+}
+
+.search-popup .search-result-list { flex-shrink: 0; }
+.search-popup .search-result-title { font-size: 16px; }
+.search-popup .search-more {
+  flex-shrink: 0;
+  align-self: center;
+  margin: 8px 0 16px;
+  padding: 8px 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--accent-color);
+  cursor: pointer;
+}
+
+@media (max-width: 991px) {
+  .sidebar-toggle, .back-to-top {
+    left: 0;
+    width: 18px;
+    padding: 8px 0;
+    border-radius: 0 5px 5px 0;
+  }
+  .sidebar-toggle { bottom: 90px; }
+  .sidebar-toggle .toggle-line { width: 14px; margin-left: 2px; }
+  .back-to-top { font-size: 10px; flex-direction: column; }
+  .back-to-top span { margin: 0; }
+  .back-to-top .fa { width: auto; }
+  .sidebar-toggle::before, .back-to-top::before {
+    content: '';
+    position: absolute;
+    inset: -4px -6px -4px 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .posts-expand:not(.index) .post-header { margin-bottom: 26px; }
+  .search-popup .search-input { font-size: 16px; }
+  .search-popup .search-result-list { padding: 0; }
+  .search-popup .search-result-list li { padding: 10px 0; }
+}
+
+/* 图标字体和头像加载前预留空间。 */
+.menu-item i[class^='fa'], .post-meta-item-icon {
+  display: inline-block;
+  min-width: 1.25em;
+}
+.site-author-image {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+}
+.site-nav-right svg { vertical-align: middle; }

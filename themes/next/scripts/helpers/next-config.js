@@ -35,6 +35,9 @@ hexo.extend.helper.register('next_config', function() {
       hits       : __('search.hits', '${hits}')
     }
   };
+  if (theme.fancybox) {
+    exportConfig.fancybox = { css: theme.vendors.fancybox_css, js: theme.vendors.fancybox_js };
+  }
   if (config.algolia && theme.algolia_search?.enable) {
     exportConfig.algolia = {
       appID    : config.algolia.applicationID || config.algolia.appId,

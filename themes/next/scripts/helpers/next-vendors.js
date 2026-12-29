@@ -14,9 +14,6 @@ hexo.extend.helper.register('js_vendors', function() {
   if (theme.pjax) {
     vendors.push('pjax');
   }
-  if (theme.fancybox) {
-    vendors.push('fancybox_js');
-  }
   if (theme.mediumzoom) {
     vendors.push('mediumzoom');
   }
