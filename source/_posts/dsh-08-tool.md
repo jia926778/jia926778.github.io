@@ -1,7 +1,7 @@
 ---
 title: DSH 原生工具实测，模型真的只读了第二行吗？
 date: 2026-08-27 23:14:31
-updated: 2026-12-29 18:08:25
+updated: 2026-12-29 19:35:19
 permalink: dsh/tool/
 categories: AI
 tags: [DSH, Agent, AI编程]
@@ -196,4 +196,4 @@ if (pending.size) throw Error('缺少工具结果')
 JS
 ```
 
-这段代码只帮忙核对配对和内容。没有调用也可能正常结束，是否该用工具由任务决定。接着用同一个环境进入[第 09 篇的原生 PTC 实验](/dsh/framework/#ptc)。测试完成后执行 `unset ARK_LAB_KEY`。如果启动了本地服务，在同一终端执行 `kill -TERM "$server_pid"`、`wait "$server_pid"` 和 `unset LOCAL_ONLY server_pid`，然后 `exit` 退出隔离 Bash。
+这段代码只帮忙核对配对和内容。没有调用也可能正常结束，是否该用工具由任务决定。接着用同一个环境进入[第 09 篇的原生 PTC 实验](/dsh/framework/#ptc)。也可以留在当前独立 Bash，使用方舟做[跨进程会话恢复](/dsh/session/#resume)。测试完成后执行 `unset ARK_LAB_KEY`。如果启动了本地服务，在同一终端执行 `kill -TERM "$server_pid"`、`wait "$server_pid"` 和 `unset LOCAL_ONLY server_pid`，然后 `exit` 退出隔离 Bash。
