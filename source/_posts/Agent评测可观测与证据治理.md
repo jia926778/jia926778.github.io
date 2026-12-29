@@ -107,7 +107,7 @@ Agent 上线前后最容易出错的，是把「链路通了」「接口返回�
 
 常用核查命令（先看现场）：
 
-```powershell
+```bash
 git status --short
 git branch --show-current
 git log -1 --oneline

@@ -53,8 +53,7 @@ irm https://astral.sh/uv/install.ps1 | iex
 | macOS (Homebrew) | `brew install uv`                                                                                      |
 | Windows (Winget) | `winget install astral-sh.uv`                                                                          |
 | Windows (Scoop)  | `scoop install uv`                                                                                     |
-| Debian/Ubuntu    | \`curl -fsSL [https://packages.astral.sh/deb/astral.asc](https://packages.astral.sh/deb/astral.asc)    |
-| Fedora/RHEL      | `sudo dnf config-manager --add-repo https://packages.astral.sh/rpm/astral.repo && sudo dnf install uv` |
+| Debian/Ubuntu、Fedora/RHEL（Linux） | 官方 standalone 脚本 `curl -LsSf https://astral.sh/uv/install.sh \| sh`；或 `pip install uv`。官方现已不提供独立 apt/rpm 仓库，发行版仓库入口以官方文档为准 |
 
 ### 3. pip 安装（兼容所有已有 Python 环境）
 

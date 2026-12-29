@@ -241,7 +241,7 @@ ___
 2. 图片加链接（点击图片跳转到指定网址）
 
 ```markdown
-[![Image](tos-cn-i-a9rns2rl98/rc/online_export/81c53ceee1d54e87be32050e705045b4?width=560&height=560)](https://github.com)
+[![Image](https://example.com/logo.png)](https://github.com)
 ```
 
 > 避坑提示：本地图片路径错误、网络图片链接失效，都会导致图片无法显示，推荐使用稳定的图床存储图片，避免路径失效。

@@ -91,8 +91,6 @@ claude-tap 是一个开源的 AI 代理流量分析工具，专门用于拦截�
 
 ### 2.1 整体架构
 
-![Image](https://internal-api-drive-stream.feishu.cn/space/api/box/stream/download/authcode/?code=OTI2OTNkZDlkMWFiMWQ5NjlkMmUwMjY5OGNmYWNjZTlfMzI5YTRhOWUxMGY2NTljMjc2NTAyY2JiNGFkMGI2ZjZfSUQ6NzY0MDgyMTc2OTUyNzU3NzU1M18xNzc5MDE3NTY1OjE3NzkxMDM5NjVfVjM)
-
 claude-tap 采用分层架构设计，从上到下分为：
 
 1. **客户端层**：各类 AI 终端助手（Claude Code、Codex 等）

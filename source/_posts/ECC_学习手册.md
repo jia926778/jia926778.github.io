@@ -250,7 +250,7 @@ npm update -g @anthropic-ai/claude-code
 
 export https_proxy=http://127.0.0.1:7890
 
-curl -fsSL https://raw.githubusercontent.com/affaan-m/everything-claude-code/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/affaan-m/everything-claude-code/main/install.sh | bash
 ```
 
 **问题 5：重复钩子错误**

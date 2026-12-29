@@ -475,7 +475,7 @@ hexo clean && hexo g && hexo d
 ```yaml
 
 # 强制规范：冒号后必须加1个英文空格，地址完整无多余斜杠，大小写和GitHub完全一致
-url: https://jia026778.github.io
+url: https://jia926778.github.io
 # 根仓库部署，root必须固定为/，和url配套
 root: /
 ```
@@ -483,7 +483,7 @@ root: /
 #### 分步修复流程
 
 1. **核对 GitHub 真实信息**
-确保仓库名是 `jia026778.github.io`，和你的 GitHub 用户名**大小写完全一致**，GitHub Pages 的官方访问地址和你配置的 url 完全一样。
+确保仓库名是 `jia926778.github.io`，和你的 GitHub 用户名**大小写完全一致**，GitHub Pages 的官方访问地址和你配置的 url 完全一样。
 
 2. **修正_config.yml 配置**
 打开博客根目录的`_config.yml`，找到 URL 配置块，完整替换为以下内容：
@@ -492,7 +492,7 @@ root: /
 
     # URL
     ## 根仓库部署标准配置
-    url: https://jia026778.github.io
+    url: https://jia926778.github.io
     root: /
     permalink: :year/:month/:day/:title/
     permalink_defaults:
@@ -525,13 +525,13 @@ root: /
 
 #### 必须避开的错误写法
 
-- 冒号后无空格：`url:https://jia026778.github.io`（YAML 解析直接失败）
+- 冒号后无空格：`url:https://jia926778.github.io`（YAML 解析直接失败）
 
-- 地址不完整：`url: jia026778.github.io`（缺少 https://）
+- 地址不完整：`url: jia926778.github.io`（缺少 https://）
 
-- 结尾多余斜杠：`url: https://jia026778.github.io/`（路径拼接出错）
+- 结尾多余斜杠：`url: https://jia926778.github.io/`（路径拼接出错）
 
-- 根仓库错误配置 root：`root: /jia026778.github.io/`
+- 根仓库错误配置 root：`root: /jia926778.github.io/`
 
 ---
 
