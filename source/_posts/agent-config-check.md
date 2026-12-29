@@ -1,6 +1,6 @@
 ---
 title: OpenClaw 和 Hermes 的配置改到哪里了？先在空目录做一次回读
-date: 2026-12-14
+date: 2026-05-17 19:30:00
 updated: 2026-12-29 16:11:00
 permalink: ai/agent-config-check/
 categories: AI
@@ -9,7 +9,7 @@ description: 用同一套检查步骤找出配置文件，测试合法值、非�
 toc: true
 ---
 
-*原会话在 2026 年 10 月 19 日之前，存档只保留了标题。这里按收录该标题的文档日期归档，操作与版本以更新日的实测为准。*
+*我在[claude-tap 技术文档](/2026/05/17/claude-tap%E6%8A%80%E6%9C%AF%E6%96%87%E6%A1%A3/)里最早记过怎样启动 Hermes Agent。本文按那份文档的日期归档，OpenClaw 和 Hermes 的配置对照在更新日实测。*
 
 试新版本时，我希望知道自己改了哪份配置，失败后原值还在不在。为此我把 OpenClaw 和 Hermes 放在两个空目录里，不启动网关，不接消息平台，也不填模型密钥。
 
