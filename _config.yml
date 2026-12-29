@@ -5,7 +5,7 @@
 # Site
 title: jia926778的个人博客
 subtitle: 'AI 应用 · Python · Java'
-description: 我是 jia，记录智能体、检索系统和后端开发中的实验与排障。
+description: AI、Python 与 Java 技术笔记，收录可复现的示例和排错方法。
 keywords: Hexo, 博客, 技术教程, AI, Python, 大模型, conda, UV, RAG
 author: jia
 language: zh-CN

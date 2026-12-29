@@ -71,8 +71,7 @@ avatar:
 
 # Social Links
 social:
-  GitHub: https://github.com/jia926778 || fab fa-github
-  E-Mail: mailto:1094568846@qq.com || fa fa-envelope
+  博客源码: https://github.com/jia926778/jia926778.github.io || fab fa-github
 
 social_icons:
   enable: true
@@ -108,7 +107,7 @@ related_posts:
 tagcloud:
   min: 12
   max: 30
-  amount: 200
+  amount: 0  # 展示全部标签，与总数一致
   orderby: name
   order: 1
 

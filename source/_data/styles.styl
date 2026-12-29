@@ -580,14 +580,86 @@ body {
    标签云样式
    ============================================================ */
 
-.tag-cloud-tags {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
+.tag-cloud-guide {
+  margin: 4px 0 22px;
+  font-size: 14px;
+  color: var(--text-tertiary);
 }
 
-.tag-cloud-tags a, .post-tags a {
+.tag-cloud-tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(162px, 1fr));
+  gap: 12px;
+  --tag-teal: #086657;
+  --tag-blue: #2055a4;
+  --tag-purple: #6041ae;
+  --tag-orange: #994100;
+}
+
+html[data-theme="dark"] .tag-cloud-tags {
+  --tag-teal: #73e3cb;
+  --tag-blue: #94c6ff;
+  --tag-purple: #ceadff;
+  --tag-orange: #ffbe80;
+}
+
+.tag-cloud-tags .tag-cloud-0 { --tone: var(--tag-teal); }
+.tag-cloud-tags .tag-cloud-1 { --tone: var(--tag-blue); }
+.tag-cloud-tags .tag-cloud-2 { --tone: var(--tag-purple); }
+.tag-cloud-tags .tag-cloud-3 { --tone: var(--tag-orange); }
+
+.tag-cloud-tags a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 15px !important;
+  font-weight: 500;
+  color: var(--tone) !important;
+  transition: border-color .15s ease;
+  background: var(--bg-primary);
+  background: unquote('color-mix(in srgb, var(--tone) 5%, var(--bg-primary))');
+}
+
+.tag-cloud-tags .tag-count {
+  flex: none;
+  min-width: 24px;
+  padding: 0 3px;
+  border-radius: 12px;
+  background: unquote('color-mix(in srgb, var(--tone) 12%, var(--bg-primary))');
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-cloud-tags a:hover, .tag-cloud-tags a:focus-visible {
+  border-color: currentColor;
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+@media (max-width: 480px) {
+  .tag-cloud-tags {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tag-cloud-tags a { font-size: 14px !important; padding: 9px 8px; }
+}
+
+@media (max-width: 360px) {
+  .tag-cloud-tags a { font-size: 13px !important; gap: 4px; padding: 9px 6px; }
+  .tag-cloud-tags .tag-count { min-width: 20px; padding: 0 2px; }
+}
+
+.post-tags a {
   margin: 0;
   padding: 4px 12px;
   border: 1px solid var(--border-color);
@@ -597,7 +669,7 @@ body {
   background: var(--bg-secondary);
 }
 
-.tag-cloud-tags a:hover, .post-tags a:hover {
+.post-tags a:hover {
   border-color: var(--accent-color);
   color: var(--accent-color) !important;
 }
