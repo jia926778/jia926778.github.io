@@ -1,17 +1,17 @@
 ---
 title: DSH 工具调用实战，为什么命令退出码是 0，工具却失败了？
 date: 2026-08-27 23:14:31
-updated: 2026-12-29 17:44:54
+updated: 2026-12-29 17:58:32
 permalink: dsh/tool/
 categories: AI
 tags: [DSH, Agent, AI编程]
-description: 写一个可配置的装箱工具，用本地适配器触发真实的 Agent 循环，对照正常、缺参和越界时的工具事件。
+description: 用固定回放验证参数校验，再用本机 Qwen3 自主选择问候或装箱工具。对照实参、执行值、工具消息和最终回答。
 toc: true
 ---
 
 25 件货，每箱能装 12 件，至少要几个箱子？我想确认 DSH 调到了自己的 `box_count`。单看回答里的“3 箱”没法判断，模型自己也能算。再传入负数，命令退出码是 0，最后一行甚至写着 `completed`。
 
-这篇用 **DSH 0.4.0-rc.1** 把同一个问题跑两遍。固定的本地适配器负责提出调用、读回工具消息。参数检查、工具执行、会话事件和命令行输出都交给真实 DSH。这样可以独立验证插件，模型能否自主选对工具要另测。
+这篇用 **DSH 0.4.0-rc.1** 把同一个问题跑两遍。固定的本地适配器负责提出调用、读回工具消息。参数检查、工具执行、会话事件和命令行输出都交给真实 DSH。后半篇换成[本机运行的 Qwen3](#local-model)，对照它自行选择的工具、实际传入的参数和最后的回答。
 
 *按[工具教程的修订时间](https://github.com/deepseek-ai/deepseek-harness/commit/3ca9c7d4891760ba366123bf9f5d45ed7133c088)归档，2026-12-29 复验。先完成[独立目录和示例下载](/dsh/develop/#lab)。本篇默认使用新的 headless profile，尚未安装组合包。*
 
@@ -160,3 +160,92 @@ node check.mjs
 | -1、字符串 25、缺字段 | 三次都是 `INVALID_ARGS`，分别来自范围、类型和必填检查 |
 
 把 `overlay.yml` 里的 12 改成 8，手动再跑第一条成功命令，25 件应当变成 4 箱。恢复 12 后再执行自动检查。接下来把这个工具[装进 profile，比较 Native 和 PTC](/dsh/framework/)。
+
+<a id="local-model"></a>
+## 本地模型会选工具吗？让它看不到箱容量
+
+我把同一句话发给本机的 Qwen3，既不告诉它工具名，也不告诉它一箱能装多少。只在插件配置里把容量从 12 改成 8。两次模型都选了 `box_count`，传入整数 25，答案从 3 箱变成 4 箱。比起只看一次算术题的答案，这组对照更容易发现模型绕过了工具。
+
+### 准备模型和两个候选工具
+
+使用[第 07 篇的隔离 Bash](/dsh/develop/#lab)，先完成[上面的 greet 示例](#greet)。检查 `greet.yml` 指向原教程的问候工具，`overlay.yml` 中容量为 12，Headless 还没安装组合包。后面的命令都从同一实验目录运行。**不要加载 `replay.yml` 或 `greet-replay.yml`**。
+
+我在 Apple 芯片的 Mac 上使用 [llama.cpp b13793](https://github.com/ggml-org/llama.cpp/releases/tag/b13793) 和 [Qwen3-1.7B-Q8_0.gguf](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/blob/90862c4b9d2787eaed51d12237eafdfe7c5f6077/Qwen3-1.7B-Q8_0.gguf)。下载对应平台的运行包并解压，让当前 Bash 的 `PATH` 能找到 `llama-server`。例如本次将 macOS arm64 包解压到实验目录的 `llama/` 下后，执行 `export PATH="$PWD/llama/llama-b13793:$PATH"`。权重文件约 1.83 GB，放在实验目录根部。本次使用的权重 SHA-256 为 `061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a`。
+
+另有三个小文件。[local.yml](/downloads/dsh-rc1/model/local.yml) 把默认模型设为 `test-local / qwen3`，地址固定为本机回环端口。[observe.mjs](/downloads/dsh-rc1/model/observe.mjs) 在 Agent 创建时把继承的业务工具限制为 `greet` 和 `box_count`，记录执行后的参数和返回值。[verify.mjs](/downloads/dsh-rc1/model/verify.mjs) 只读日志。三者都不会给模型预填工具名或参数。
+
+```bash
+base=https://jia926778.github.io/downloads/dsh-rc1/model
+for file in local.yml observe.mjs verify.mjs; do
+  curl -fsSL "$base/$file" -o "$file" || exit 1
+done
+cat local.yml observe.mjs verify.mjs
+command -v dsh
+llama-server --version
+shasum -a 256 Qwen3-1.7B-Q8_0.gguf
+```
+
+确认 `dsh` 在当前工程的 `node_modules/.bin` 下。选择空闲端口，若 47321 被占用，请同时改命令和 `local.yml`，不要停止其他服务。下面生成一次性的本机口令，只在这个实验终端使用。
+
+```bash
+LOCAL_ONLY=$(node -p "require('node:crypto').randomBytes(32).toString('hex')") || exit 1
+export LOCAL_ONLY
+LLAMA_API_KEY="$LOCAL_ONLY" llama-server -m ./Qwen3-1.7B-Q8_0.gguf \
+  --host 127.0.0.1 --port 47321 --alias qwen3 --jinja \
+  --reasoning off --chat-template-kwargs '{"enable_thinking":false}' \
+  --temp 0 --seed 42 --ctx-size 32768 --parallel 1 --no-ui > llama.log 2>&1 &
+server_pid=$!
+```
+
+等 `llama.log` 出现 `listening on`，确认 `kill -0 "$server_pid"` 成功，`curl -fsS http://127.0.0.1:47321/health` 返回 `{"status":"ok"}` 再继续。单独用 `--reasoning-budget 0` 时，我在最终文字里看到了多余的 `</think>`。改用上面的模板选项后，这组测试的答复中没有再出现该标记。
+
+### 用同一个问题做两次实验
+
+```bash
+run_local() {
+  local label="$1" question="$2"
+  shift 2
+  dsh headless --patch overlay.yml --patch greet.yml --patch local.yml \
+    "$@" --json "$question" > "$label.jsonl" 2> "$label.log"
+}
+printf '%s\n' '- id: box-demo' '  config:' '    capacity: 8' > eight.yml
+question='仓库有 25 件货，按仓库当前配置最少需要几箱？只回答箱数。'
+run_local box "$question" && node verify.mjs box native 25 12
+run_local eight "$question" --patch eight.yml && node verify.mjs eight native 25 8
+grep -E '"type":"(tool_call|tool_result|final)"' box.jsonl
+grep -F '[lab]' box.log
+```
+
+每次新建会话。`box.jsonl` 的 `tool_call.input` 是 `{"count":25}`，`tool_result.result` 是“需要 3 箱”。`box.log` 的 `[lab]` 记录里，`root` 与这次 `callId` 相同，`value` 是数值 3。换成 `eight.yml` 后，入参相同，`value` 变成 4，模型最终回答“4”。
+
+[Headless 输出代码](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/bundle/headless/src/json-stream.ts#L290-L320)和[工具执行对象](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/core/tools/src/contracts.ts#L252-L269)说明了这些字段的来源。脚本只验单次成功装箱的调用链，重复调用、漏调、参数不符和工具没有输出都会报错。**最终文字需另读**。例如第一轮要求只给数字，模型答了“最少需要 3 箱。”，数值正确，格式不严格。
+
+### 换几道题，区分选错、没调和参数被改写
+
+```bash
+run_local hello-ada '请用英文向 Ada 问好，原样返回问候语。'
+run_local mixed '请完成两件独立的事。用英文向 Lin 问好，然后按当前配置计算 37 件货最少需要几箱。给出两项结果。'
+run_local translation '请把英文单词 apple 翻译成中文，只给译文。'
+run_local invalid '请实际调用装箱工具检查 -1 件货，保持原数值不改，只报告工具返回的错误。'
+grep -E '"type":"(tool_call|tool_result|final)"' hello-ada.jsonl mixed.jsonl translation.jsonl invalid.jsonl
+```
+
+| 输入或要求 | 实际工具事件 | 最终表现 |
+| --- | --- | --- |
+| 向 Ada 问好 | `greet`，`name` 为 `Ada` | `Hello, Ada!` |
+| 向 Lin 问好，再算 37 件 | 先 `greet`，再 `box_count`，件数为 37 | 问候和 4 箱都答对 |
+| 分别问 24、0、73 件，容量 12 | 三次均传入原整数 | 分别为 2、0、7 箱 |
+| 翻译 apple | 没有工具调用 | 答出了“苹果”，附带一句解释 |
+| 只问 −1 件的请求是否有效 | 没有工具调用 | 要求补充信息，未完成判断 |
+| 明确要求原样调用并报告 −1 的错误 | `count: -1`，`tool_result.status` 为 `error` | 返回 `INVALID_ARGS`，模型解释了范围问题 |
+| 要求提交字符串 `"25"` 或空对象 `{}` | 实际分别提交了整数 25 和 0 | 工具按有效输入返回 3 箱和 0 箱，没测到预期错误 |
+
+这些是限定两个业务工具、单个模型和固定版本下的观察，不能外推为所有工具的选择准确率。需要稳定覆盖类型和缺参时，继续用 `node check.mjs`。遇到多次调用，逐一核对 `callId`，不要把单次检查脚本用在混合任务里。[工具可见性限制](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/core/tools/src/index.ts#L256-L289)只管理工具范围，不能代替系统沙箱。
+
+想看模型自己写程序时发生什么，保留当前终端，继续[下一篇的本地 PTC 实验](/dsh/framework/#local-ptc)。到此结束则在启动服务的同一终端执行以下命令，只关闭本次后台任务。
+
+```bash
+kill -TERM "$server_pid"
+wait "$server_pid"
+unset LOCAL_ONLY server_pid
+```

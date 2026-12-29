@@ -1,11 +1,11 @@
 ---
 title: DSH 框架排查手册，从安装组合包到用 run_code 调用工具
 date: 2026-12-24 12:03:19
-updated: 2026-12-29 17:44:54
+updated: 2026-12-29 17:58:32
 permalink: dsh/framework/
 categories: AI
 tags: [DSH, Agent, AI编程]
-description: 顺着一个真实工具查清 profile、Cordis 服务、Agent 步骤和会话记录，实测链接安装、配置覆盖、卸载与 PTC 调用。
+description: 实测组合包安装、覆盖和卸载。追踪本机 Qwen3 的 PTC 程序，查清工具算出 3 箱、模型却答 1 箱的原因。
 toc: true
 ---
 
@@ -27,6 +27,8 @@ toc: true
 | 切换 PTC，仍请求普通工具 | 回放程序报告缺少 `box_count`，退出码为 1 |
 | 切换 PTC，改用 `run_code` | 外层调用完成，输出数值 3 和换行符 |
 | 卸载 Headless 组合包 | 直接回放退出码为 1，显式加载本地补丁后又得到 3 箱 |
+
+如果已经启动了第 08 篇的本地模型，可以先跳到[本地 PTC 实验](#local-ptc)，完成后再按顺序安装组合包。
 
 ## 先让工具离开临时补丁
 
@@ -69,6 +71,8 @@ dsh headless --patch eight.yml --patch replay.yml 装箱
 ```
 
 结果变成“需要 4 箱”。移除 `--patch eight.yml` 又回到 3 箱。这里用相同 `id` 修改那一行。若另用 `insert` 加一个不同 ID 的插件行，却在同一作用域注册同名工具，我实测第二个实例报 `tool "box_count" is already registered`。改 YAML 的 ID 无法消除工具名冲突。
+
+我还用独立安装目录复验了[本地模型](/dsh/tool/#local-model)。在组合包已经安装的情况下，用 `dsh headless --patch greet.yml --patch local.yml --json "$question"` 发起相同的 25 件任务，再在 `--json` 前加上 `--patch eight.yml`。两次模型都传入整数 25，结果依次为 3 和 4。这里要求模型服务仍在运行，`question` 和 `LOCAL_ONLY` 已按第 08 篇设置。不要额外插入 `overlay.yml`。
 
 读取顺序可以从最终值倒查。先看命令行补丁，后传的覆盖先传的。再看 `$DSH_HOME/cordis.patch.yml`、profile 目录的 `cordis.patch.yml`，最后检查按顺序叠加的组合包。`--dump-default-config` 仍包含已选组合包，不能同时带 `--patch`。生成的 `cordis.yml` 不用手改。[CLI 参考](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/apps/cli/reference/README.zh.md)
 
@@ -114,6 +118,40 @@ BOX_PTC=1 dsh headless --patch ptc.yml --patch replay.yml --json 装箱
 
 我在受限的外层环境里还遇到过 `sandbox-unavailable`。当时 macOS 不允许子进程创建 DSH 所需的沙箱。换到支持创建该沙箱的独立测试环境，保留 DSH 自带权限策略后才跑通。看到这个错误先检查运行时和系统限制，别把它当作工具未注册。
 
+<a id="local-ptc"></a>
+## 本地模型实测，工具返回 3，为什么回答 1
+
+这一节另用[第 08 篇本地模型实验](/dsh/tool/#local-model)的终端。保持 `llama-server` 在运行，沿用 `run_local`、`question`、`eight.yml` 和未安装装箱包的实验 profile。如果已经按本文开头安装组合包，请先完成[下面的卸载检查](#remove-box)再回来，避免重复注册。运行模型生成的程序时保留 DSH 沙箱和审批，不要在业务目录操作。
+
+```bash
+run_local ptc-auto "$question" --patch ptc.yml
+grep -F '[lab]' ptc-auto.log
+grep -E '"type":"(tool_call|tool_result|final)"' ptc-auto.jsonl
+node verify.mjs ptc-auto ptc 25 12
+```
+
+最后一条是验证器。在我的这次运行里它**正确地报了失败**。从同一个调用 ID 可以串起四件事。
+
+1. Qwen3 选择了 `run_code`，生成的代码是 `await tools.box_count({ count: 25 });`。
+2. `[lab]` 观察到了内层 `box_count` 的实参 `{"count":25}` 和返回值 3。
+3. 外层 `tool_result.status` 是 `completed`，但返回给模型的文字只有 `(run_code completed with no output)`。
+4. 模型最终回答 1 箱。任务进程退出码仍是 0。
+
+[PTC 的 SDK 提示](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/core/tool-registry-ptc/src/ts-types.ts#L265-L275)要求程序用 `inspect` 展示选中的值。[空输出的处理](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/core/tool-registry-ptc/src/ptc.ts#L201-L213)解释了上面第三步。程序拿到了整数，模型下一步能读到的却只有一条空输出提示。单独在问题中提醒“用 inspect 输出实际返回值”后，这个模型仍省略了它，容量 12 和 8 两次都答了 15。进一步要求空输出时说明无法确认，模型两次都选择了放弃作答。
+
+### 给出完整程序再做对照
+
+```bash
+program='执行以下一行 TypeScript 并只回复实际输出的数字：inspect(await tools.box_count({count:25}))'
+run_local ptc12 "$program" --patch ptc.yml && node verify.mjs ptc12 ptc 25 12
+run_local ptc8box "$program" --patch eight.yml --patch ptc.yml && node verify.mjs ptc8box ptc 25 8
+```
+
+这两次模型都把给出的代码交给 `run_code`。外层结果分别是 `"3\n"` 和 `"4\n"`，最终答复的箱数也正确。第二次回答附带英文解释，没有遵守只给数字的格式。这里验证的是指定程序的执行和读回，不能据此认定模型会自主写对程序。
+
+对这种一次调用就能回答的问题，我会优先用 Native。需要 PTC 时，同时检查内层工具记录、外层可见输出和最终回答。结束后在原终端按[第 08 篇](/dsh/tool/#local-model)末尾的命令关闭本次模型服务。
+
+<a id="remove-box"></a>
 ## 卸载后再做一次反向检查
 
 ```bash
