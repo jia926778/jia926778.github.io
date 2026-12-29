@@ -1,8 +1,9 @@
 ---
 title: Git 协作与提交证据纪律备忘
 date: 2026-10-20 11:40:00
-tags: [Git, gitignore, 提交证据, 协作纪律]
-categories: 工具与基础
+tags: [Git]
+categories: 工程实践
+description: 区分远程别名、跟踪状态、提交与部署，用仓库记录核对交付进度。
 toc: true
 ---
 

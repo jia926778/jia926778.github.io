@@ -8,7 +8,7 @@
 
 {# https://github.com/theme-next/hexo-theme-next/issues/866 #}
 {%- set canonical = url | replace(r/index\.html$/, '') %}
-{%- if not config.permalink.endsWith('.html') %}
+{%- if not config.permalink.endsWith('.html') and not canonical.endsWith('/404.html') %}
   {%- set canonical = canonical | replace(r/\.html$/, '') %}
 {%- endif %}
 <link rel="canonical" href="{{ canonical }}">

@@ -1,8 +1,9 @@
 ---
 title: VSCode快捷键
 date: 2026-05-01 18:30:00
-tags: [VSCode, 快捷键]
-categories: 工具与基础
+tags: [VS Code]
+categories: 工程实践
+description: 按编辑、导航、调试和终端任务查快捷键，解决自定义键位冲突。
 toc: true
 ---
 

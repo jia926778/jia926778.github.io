@@ -1,8 +1,9 @@
 ---
 title: LLM Wiki 学习手册
 date: 2026-05-08 19:30:00
-tags: [LLM, 大模型]
+tags: [大模型, 知识管理]
 categories: AI
+description: 比较持续整理的 Wiki 与按问题检索的知识库，保留资料来源和修订记录。
 toc: true
 ---
 

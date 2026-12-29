@@ -1,8 +1,9 @@
 ---
 title: Spark大数据处理 学习手册
 date: 2026-05-07 18:30:00
-tags: [Spark, 大数据处理, Agent]
+tags: [Spark, 数据分析]
 categories: Python
+description: 从本地环境到 PySpark DataFrame，理解分区、转换和计算触发时机。
 toc: true
 ---
 
@@ -181,7 +182,7 @@ def main():
     # 1. 创建 SparkSession（Spark 2.0+ 的统一入口点）
     spark = SparkSession.builder \
         .appName("StudentGradeAnalysis") \
-        .master("local[*]")  # 使用本地所有 CPU 核心运行
+        .master("local[*]") \
         .config("spark.driver.memory", "2g") \
         .config("spark.sql.shuffle.partitions", "10") \
         .getOrCreate()
@@ -273,7 +274,7 @@ spark = SparkSession.builder \
     .config("spark.executor.memory", "8g") \
     .config("spark.sql.shuffle.partitions", "20") \
     .config("spark.sql.adaptive.enabled", "true") \
-    .enableHiveSupport()  # 启用 Hive 支持
+    .enableHiveSupport() \
     .getOrCreate()
 ```
 

@@ -1,8 +1,9 @@
 ---
 title: AI 编程工作流与 Skill 工程实践
 date: 2026-10-19 22:10:00
-tags: [AI编程, CLI, Skill, 工作流, BDD, 代码审查, 提示工程]
+tags: [AI编程, Skill, 提示工程]
 categories: AI
+description: 把需求、约束和验收样例写进工作流，检查生成代码有没有解决原问题。
 toc: true
 ---
 

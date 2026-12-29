@@ -7,12 +7,12 @@
         </span>
         <div class="search-input-container">
           <input autocomplete="off" autocapitalize="off" maxlength="80"
-                placeholder="{{ __('search.placeholder') }}" spellcheck="false"
+                aria-label="搜索文章" placeholder="搜索标题、正文和代码" spellcheck="false"
                 type="search" class="search-input">
         </div>
-        <span class="popup-btn-close" role="button">
+        <button type="button" class="popup-btn-close" aria-label="关闭搜索">
           <i class="fa fa-times-circle"></i>
-        </span>
+        </button>
       </div>
       <div class="search-result-container">
         <div class="search-result-icon">

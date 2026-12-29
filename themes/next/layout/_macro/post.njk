@@ -87,7 +87,7 @@
           {%- endif %}
           <!--/noindex-->
         {% else %}
-          {{ post.content }}
+          <p>{{ truncate(strip_html(post.content), {length: 120}) | escape }}</p>
         {%- endif %}
       {% else %}
         {{- next_inject('postBodyStart') }}

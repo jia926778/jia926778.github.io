@@ -1,8 +1,9 @@
 ---
 title: Agent 记忆与大仓上下文工程
 date: 2026-12-14 20:30:00
-tags: [Agent, 记忆, 上下文工程, 大仓, 代码地图, MCP, Obsidian, Codex]
+tags: [Agent, 上下文工程, AI编程]
 categories: AI
+description: 把代码地图、会话记忆和项目规则分开，减少大仓库里的重复定位。
 toc: true
 ---
 

@@ -1,8 +1,9 @@
 ---
 title: Markdown学习手册
 date: 2026-03-21 18:30:00
-tags: [Markdown]
-categories: 工具与基础
+tags: [Markdown, 知识管理]
+categories: 工程实践
+description: 掌握标题、链接、列表、代码与表格，识别不同渲染器的语法差异。
 toc: true
 ---
 
@@ -61,7 +62,7 @@ Markdown 是 2004 年由 John Gruber 创造的**轻量级纯文本标记语言**
 
 ## 二、Markdown 核心基础语法（必学，全平台通用）
 
-这部分是 Markdown 的通用语法，所有支持 Markdown 的平台 100% 兼容，是必须掌握的核心内容。
+下面先练习通用写法。表格、任务列表与标题锚点在不同渲染器中可能不同，发布前要在目标平台预览。
 
 ### 2\.1 标题
 

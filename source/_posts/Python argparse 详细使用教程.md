@@ -1,10 +1,12 @@
 ---
 title: argparse 使用教程
 date: 2026-04-24 12:30:00
-tags: [argparse, Python, 微调]
+tags: [CLI]
 categories: Python
+description: 用位置参数、选项和类型校验为 Python 脚本设计命令行入口。
 toc: true
 ---
+
 # Python argparse 详细使用教程
 
 ## 一、核心概念

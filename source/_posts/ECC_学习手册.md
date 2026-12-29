@@ -1,10 +1,12 @@
 ---
 title: Everything Claude Code (ECC) 学习手册
 date: 2026-05-16 21:30:00
-tags: [Claude Code, Everything Claude Code, AI编程]
+tags: [Claude Code, AI编程, Skill]
 categories: AI
+description: 读懂 ECC 的命令、规则、技能与钩子，按项目需求选择装配范围。
 toc: true
 ---
+
 # Everything Claude Code (ECC) 学习手册
 
 ## 文档核心说明
@@ -41,7 +43,7 @@ Everything Claude Code（简称 **ECC**）是由 Anthropic 黑客松冠军 Affaa
 
 它**不是一个独立的 AI 编程工具**，而是为 Claude Code、Cursor、Codex、OpenCode 等主流 AI 编程工具量身定制的 "高级改装套件"，将个人级的 AI 编程助手体验提升为**团队级、可积累、可治理的 AI 开发基础设施**。
 
-截至 2026 年 5 月，ECC 已迭代至 **v2.0.0-rc.1** 版本，在 GitHub 上获得了超过 140k stars 和 21k forks，是目前最受欢迎的 AI 编程增强工具。
+本文保留 2026 年 5 月的 ECC 2.0 候选版笔记。下表中的数量、命令与跨工具对比属于当时的记录。现在请从 [ECC 仓库](https://github.com/affaan-m/ECC) 或[发布记录](https://github.com/affaan-m/ECC/releases)核实目标版本，先选一个客户端和一项技能试用。
 
 **核心价值**：
 
@@ -53,7 +55,7 @@ Everything Claude Code（简称 **ECC**）是由 Anthropic 黑客松冠军 Affaa
 
 * 可积累的技能库，持续提升团队能力
 
-* 跨工具支持，一套配置适配所有主流 AI 编程环境
+* 跨工具支持，不同客户端的技能路径、钩子和权限需要分别检查
 
 ### 1.2 前提条件
 
@@ -80,7 +82,7 @@ ECC 提供三种官方安装方式，**严禁叠加使用多种安装方式**，
 ```
 # 1. 添加 ECC 插件市场
 
-/plugin marketplace add https://github.com/affaan-m/everything-claude-code
+/plugin marketplace add https://github.com/affaan-m/ECC
 
 # 2. 安装 ECC 插件
 
@@ -92,9 +94,9 @@ ECC 提供三种官方安装方式，**严禁叠加使用多种安装方式**，
 ```
 # 克隆仓库
 
-git clone https://github.com/affaan-m/everything-claude-code.git
+git clone https://github.com/affaan-m/ECC.git
 
-cd everything-claude-code
+cd ECC
 
 # 复制通用规则和你使用的语言规则（不要复制所有规则）
 
@@ -128,7 +130,7 @@ cp -r rules/python ~/.claude/rules/ecc/
 
 # 或使用 npx
 
-npx ecc-install --profile standard --target claude
+npx ecc-universal@2.2.3 install --profile minimal --target claude
 ```
 
 **可用配置文件**：
@@ -146,9 +148,9 @@ npx ecc-install --profile standard --target claude
 ```
 # 1. 克隆仓库
 
-git clone https://github.com/affaan-m/everything-claude-code.git
+git clone https://github.com/affaan-m/ECC.git
 
-cd everything-claude-code
+cd ECC
 
 # 2. 安装依赖
 
@@ -250,7 +252,7 @@ npm update -g @anthropic-ai/claude-code
 
 export https_proxy=http://127.0.0.1:7890
 
-curl -fsSL https://raw.githubusercontent.com/affaan-m/everything-claude-code/main/install.sh | bash
+npx ecc-universal@2.2.3 install --profile minimal --target claude
 ```
 
 **问题 5：重复钩子错误**
@@ -398,7 +400,7 @@ phases:
 
 * 规则在代码生成前注入，而不是生成后检查
 
-* 强制规则必须严格遵守，违反的代码会被自动拒绝
+* 规则用于指导模型。需要强制拒绝时，给钩子或 CI 加上可复现的失败用例
 
 * 推荐规则强烈建议遵守，除非有特殊理由
 
@@ -589,7 +591,7 @@ ECC 预配置了 14+ 常用服务的 MCP（Model Context Protocol）服务器，
 | `/plugin install <plugin>`      | 安装插件     | `/plugin install ecc@ecc`                                                    |
 | `/plugin update <plugin>`       | 更新插件     | `/plugin update ecc@ecc`                                                     |
 | `/plugin uninstall <plugin>`    | 卸载插件     | `/plugin uninstall ecc@ecc`                                                  |
-| `/plugin marketplace add <url>` | 添加插件市场   | `/plugin marketplace add https://github.com/affaan-m/everything-claude-code` |
+| `/plugin marketplace add <url>` | 添加插件市场   | `/plugin marketplace add https://github.com/affaan-m/ECC` |
 
 ### 3.3 实用快捷键
 
@@ -1162,7 +1164,7 @@ ECC 实现了一个基于语义的上下文压缩算法：
 
 ### 7.4 跨工具支持对比
 
-ECC 是目前唯一支持所有主流 AI 编程工具的增强框架：
+按实际使用的客户端核对集成范围：
 
 | 工具             | 代理支持 | 命令支持    | 技能支持  | 钩子支持   | 规则支持  | MCP 支持 |
 | -------------- | ---- | ------- | ----- | ------ | ----- | ------ |
@@ -1436,7 +1438,7 @@ ECC 不适合以下场景：
 
 * ECC v2.0 引入了 Hermes Operator，提供跨会话编排、可视化仪表板和持续学习功能
 
-* ECC 支持所有主流 AI 编程工具，包括 Claude Code、Cursor、Codex、OpenCode 和 GitHub Copilot
+* 不同客户端的接入方式有区别，例如 Claude Code、Cursor、Codex、OpenCode 和 GitHub Copilot
 
 * 合理使用 ECC 可以将开发效率提升 5-10 倍，同时显著提高代码质量
 

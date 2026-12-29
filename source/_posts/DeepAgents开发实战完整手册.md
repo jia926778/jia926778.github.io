@@ -1,8 +1,9 @@
 ---
 title: DeepAgents开发实战完整手册
 date: 2026-04-15 13:30:00
-tags: [大模型框架, Agent, 大模型]
+tags: [Agent, LangGraph, 大模型]
 categories: AI
+description: 用任务规划、文件后端和子代理组织复杂任务，跟踪状态、成本与执行结果。
 toc: true
 ---
 
@@ -10,11 +11,11 @@ toc: true
 
 本手册整合了 DeepAgents 框架从入门到生产的全流程实战内容，覆盖基础入门、核心能力、复杂任务处理、开发调试、生产可观测、Token 优化等全场景，是企业级 DeepAgents 开发的完整指南。
 
-> **代码运行性验证说明**：本手册中所有代码已完成全量语法校验，所有 Python 代码语法均符合 Python 3.8+ 标准，所有 API 调用均符合 DeepAgents/LangGraph/LangChain 最新版本接口规范，可直接运行。
+> **运行范围**　以 Python 3.12 和 [deepagents 0.7.58](https://pypi.org/project/deepagents/0.7.58/) 复核文件后端。其余章节是分步示例，依赖模型、数据库和自定义中间件。含顶层 `await` 的片段放进异步函数或 Notebook。启用数据库前先按 [LangGraph 持久化说明](https://docs.langchain.com/oss/python/langgraph/persistence) 初始化表。
 >
 > **运行前置要求**：
 >
-> 0. 安装完整依赖：`pip install deepagents langchain-openai langchain-anthropic langgraph python-dotenv tavily-python psycopg[pool] python-json-logger prometheus-client`
+> 0. 安装完整依赖：`pip install deepagents==0.7.58 langgraph-checkpoint-postgres langchain-openai langchain-anthropic langgraph python-dotenv tavily-python "psycopg[binary,pool]" python-json-logger prometheus-client`
 >
 > 0. 异步代码运行：所有生产级异步代码（Postgres 存储、状态查询、流式调试）必须在 `asyncio` 异步环境中运行，使用 `asyncio.run()` 封装主函数
 >
@@ -30,19 +31,19 @@ toc: true
 
 ## 目录
 
-1. [DeepAgents 框架基础入门](#1-deepagents-框架基础入门)
+1. [DeepAgents 框架基础入门](#1-DeepAgents-框架基础入门)
 
-2. [DeepAgents 核心内置能力详解](#2-deepagents-核心内置能力详解)
+2. [DeepAgents 核心内置能力详解](#2-DeepAgents-核心内置能力详解)
 
-3. [DeepAgents 复杂任务处理实战](#3-deepagents-复杂任务处理实战)
+3. [DeepAgents 复杂任务处理实战](#3-DeepAgents-复杂任务处理实战)
 
-4. [DeepAgents 开发调试与问题排查](#4-deepagents-开发调试与问题排查)
+4. [DeepAgents 开发调试与问题排查](#4-DeepAgents-开发调试与问题排查)
 
-5. [DeepAgents 生产环境全链路可观测](#5-deepagents-生产环境全链路可观测)
+5. [DeepAgents 生产环境全链路可观测](#5-DeepAgents-生产环境全链路可观测)
 
-6. [DeepAgents 多智能体 Token 优化方案](#6-deepagents-多智能体token优化方案)
+6. [DeepAgents 多智能体 Token 优化方案](#6-DeepAgents-多智能体-Token-优化方案)
 
-7. [DeepAgents 面试常见问题与回答](#7-deepagents面试常见问题与回答)
+7. [DeepAgents 面试常见问题与回答](#7-DeepAgents-面试常见问题与回答)
 
 ---
 
@@ -50,13 +51,27 @@ toc: true
 
 ### 1.1 框架核心概述
 
+先做一次不需要模型的读写检查。`root_dir` 指向独立目录，虚拟路径 `/test.txt` 落在这个目录中。不要把文件路径映射当成操作系统的权限隔离。
+
+```python
+from tempfile import TemporaryDirectory
+from deepagents.backends import FilesystemBackend
+
+with TemporaryDirectory() as directory:
+    fs = FilesystemBackend(root_dir=directory, virtual_mode=True)
+    assert fs.write("/test.txt", "blog").error is None
+    assert fs.read("/test.txt").file_data["content"] == "blog"
+```
+
+后文 `tools=[]` 表示不加业务工具。文件操作和规划来自内置中间件，不能把工具名字符串直接传给 `tools`。固定命名空间只适合单用户演示，正式应用按已认证的租户和用户隔离存储。
+
 DeepAgents 是 LangChain 团队开源的**开箱即用企业级智能体框架**，基于 LangGraph 底层运行时构建，定位为「The batteries-included agent harness」，专为复杂多步骤长任务设计，内置任务规划、虚拟文件系统、子智能体协作、持久化记忆、上下文管理等核心能力，开发者仅需几行代码即可构建生产级智能体，同时完全兼容 LangChain/LangGraph 全生态能力。
 
 ### 1.2 环境准备与安装
 
 #### 前置要求
 
-- Python 3.8+
+- Python 3.11+
 
 - pip 20.0+ /uv 包管理器（推荐）
 
@@ -67,7 +82,7 @@ DeepAgents 是 LangChain 团队开源的**开箱即用企业级智能体框架**
 ```bash
 
 # pip 安装核心SDK
-pip install deepagents
+pip install deepagents==0.7.58
 
 # 可选：安装CLI（终端编程智能体）
 pip install deepagents-cli
@@ -211,7 +226,7 @@ agent = create_deep_agent(
 |后端类型|适用场景|
 |---|---|
 |`StateBackend`（默认）|开发测试、临时会话，内存级存储|
-|`LocalFSBackend`|本地开发、单项目，持久化到本地磁盘|
+|`FilesystemBackend`|本地开发、单项目，持久化到本地磁盘|
 |`StoreBackend`|生产环境、跨会话，基于 LangGraph Store 持久化|
 |`SandboxBackend`|代码执行、高危操作，隔离沙箱环境|
 |`CompositeBackend`|生产级混合部署，不同路径对应不同后端|
@@ -251,7 +266,7 @@ backend_dev_agent = SubAgent(
     description="专业Python后端开发工程师，负责FastAPI接口开发、数据库设计",
     system_prompt="你是专业后端开发工程师，严格遵循开发规范，所有代码写入/backend/目录",
     model="openai:gpt-4o-mini",
-    tools=["read_file", "write_file", "edit_file", "execute"]
+    tools=[]
 )
 
 # 主代理：项目总负责人
@@ -259,7 +274,7 @@ main_agent = create_deep_agent(
     model="openai:gpt-4o",
     subagents=[backend_dev_agent],
     system_prompt="你是项目总负责人，仅负责全局规划、任务分发、结果验收，所有执行类任务必须委派给子代理",
-    tools=["write_todos", "read_todos"]
+    tools=[]
 )
 ```
 
@@ -452,7 +467,7 @@ agent = create_deep_agent(
 ```python
 
 from deepagents import create_deep_agent
-from deepagents.backends import LocalFSBackend
+from deepagents.backends import FilesystemBackend
 
 context_prompt = """
 你是专业的科研调研助手，严格遵循以下上下文管理规则：
@@ -466,7 +481,7 @@ context_prompt = """
 agent = create_deep_agent(
     model="openai:gpt-4o",
     system_prompt=context_prompt,
-    backend=LocalFSBackend(base_dir="./research_project"),
+    backend=FilesystemBackend(root_dir="./research_project"),
     tools=[internet_search]
 )
 ```
@@ -484,7 +499,7 @@ backend_dev_agent = SubAgent(
     description="专业Python后端开发工程师，负责FastAPI接口开发、数据库设计、单元测试",
     system_prompt="你是专业后端开发工程师，严格遵循开发规范，所有代码写入/backend/目录，禁止委派子任务",
     model="openai:gpt-4o-mini",
-    tools=["read_file", "write_file", "edit_file", "execute"]
+    tools=[]
 )
 
 # 前端开发子代理
@@ -493,7 +508,7 @@ frontend_dev_agent = SubAgent(
     description="专业Vue3前端开发工程师，负责页面开发、接口联调",
     system_prompt="你是专业前端开发工程师，严格遵循开发规范，所有代码写入/frontend/目录，禁止委派子任务",
     model="anthropic:claude-3-haiku-20240307",
-    tools=["read_file", "write_file", "edit_file"]
+    tools=[]
 )
 
 # 主代理
@@ -511,7 +526,7 @@ main_agent = create_deep_agent(
     checkpointer=MemorySaver(),
     interrupt_on={"tools": {"execute": True}},
     system_prompt=main_agent_system_prompt,
-    tools=["write_todos", "read_todos", "read_file"]
+    tools=[]
 )
 ```
 
@@ -519,27 +534,19 @@ main_agent = create_deep_agent(
 
 ```python
 
-from langchain_core.messages import ToolMessage
+from langgraph.types import Command
 
-# 查看当前状态
-current_state = agent.get_state(config)
-print(f"待执行节点：{current_state.next}")
-print(f"当前对话轮数：{len(current_state.values['messages'])}")
-print(f"待执行工具调用：{current_state.values['messages'][-1].tool_calls}")
-
-# 人工干预，拒绝高危操作
-tool_call = current_state.values["messages"][-1].tool_calls[0]
-tool_message = ToolMessage(
-    tool_call_id=tool_call["id"],
-    content="用户拒绝执行该高危删除操作，请调整方案，仅归档日志文件，禁止删除",
-    status="error"
-)
-current_state.values["messages"].append(tool_message)
-agent.update_state(config, current_state.values)
-
-# 从中断处恢复执行
-result = agent.invoke(None, config=config)
+# 只演示当前中断恰好有一项待审操作的情况
+state = agent.get_state(config)
+assert len(state.interrupts) == 1
+requests = state.interrupts[0].value["action_requests"]
+assert len(requests) == 1
+result = agent.invoke(Command(resume={"decisions": [
+    {"type": "reject", "message": "保留原文件，仅提出归档方案。"}
+]}), config=config)
 ```
+
+需要为工具启用审批并配置检查点，恢复时沿用原来的 thread_id。若一次请求含多个动作，按顺序逐项检查允许的决策。参见[人工审批说明](https://docs.langchain.com/oss/python/deepagents/human-in-the-loop)。
 
 #### 3.3.5 人在闭环与精细化风险管控
 
@@ -577,9 +584,10 @@ memory_prompt = """
 import os
 from dotenv import load_dotenv
 from deepagents import create_deep_agent, SubAgent
-from deepagents.backends import LocalFSBackend, CompositeBackend, StoreBackend
-from langgraph.checkpoint.postgres import PostgresSaver
-from langgraph.store.postgres import PostgresStore
+from deepagents.backends import FilesystemBackend, CompositeBackend, StoreBackend
+from tavily import TavilyClient
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.store.postgres.aio import AsyncPostgresStore
 from psycopg_pool import AsyncConnectionPool
 
 # 加载环境变量
@@ -587,15 +595,15 @@ load_dotenv()
 
 # 生产级存储初始化
 DB_URI = os.getenv("POSTGRES_URI")
-pool = AsyncConnectionPool(DB_URI, max_size=20)
+pool = AsyncConnectionPool(DB_URI, max_size=20, open=False, kwargs={"autocommit": True, "prepare_threshold": 0})
 async with pool:
-    checkpointer = PostgresSaver(pool)
-    store = PostgresStore(pool)
+    checkpointer = AsyncPostgresSaver(pool)
+    store = AsyncPostgresStore(pool)
 
     # 混合存储后端
     backend = CompositeBackend(
-        default=LocalFSBackend(base_dir="./ai_infra_research"),
-        routes={"/memories/": StoreBackend(store=store)}
+        default=FilesystemBackend(root_dir="./ai_infra_research"),
+        routes={"/memories/": StoreBackend(store=store, namespace=lambda rt: ("research-demo",))}
     )
 
     # 搜索工具
@@ -609,7 +617,7 @@ async with pool:
         description="专业的行业信息收集专家，负责通过联网搜索获取权威信息",
         system_prompt="你是专业的信息收集专家，所有搜索结果写入/research/sources/目录，标注来源，禁止编造信息",
         model="openai:gpt-4o-mini",
-        tools=[internet_search, "write_file", "read_file"]
+        tools=[internet_search]
     )
 
     data_analyst = SubAgent(
@@ -617,7 +625,7 @@ async with pool:
         description="专业的行业数据分析专家，负责对收集的信息进行清洗、分析、提炼核心洞察",
         system_prompt="你是专业的数据分析专家，分析结果写入/research/analysis/目录，所有结论必须有数据支撑",
         model="openai:gpt-4o-mini",
-        tools=["read_file", "write_file", "ls", "grep"]
+        tools=[]
     )
 
     report_writer = SubAgent(
@@ -625,7 +633,7 @@ async with pool:
         description="专业的行业报告撰写专家，负责基于分析结果输出结构化调研报告",
         system_prompt="你是专业的报告撰写专家，最终报告写入/research/final_report.md，所有数据标注来源",
         model="openai:gpt-4o",
-        tools=["read_file", "write_file", "ls"]
+        tools=[]
     )
 
     # 主代理
@@ -647,7 +655,7 @@ async with pool:
         checkpointer=checkpointer,
         use_longterm_memory=True,
         system_prompt=main_agent_system_prompt,
-        tools=["write_todos", "read_todos"],
+        tools=[],
         debug=False
     )
 
@@ -871,7 +879,7 @@ LANGSMITH_PROJECT=deepagents-production
 
 ```python
 
-from deepagents.middleware import AgentMiddleware
+from langchain.agents.middleware import AgentMiddleware
 from collections import defaultdict
 import logging
 import time
@@ -1120,7 +1128,7 @@ def setup_production_logger():
 ```python
 
 from prometheus_client import Counter, Histogram, Gauge, start_http_server
-from deepagents.middleware import AgentMiddleware
+from langchain.agents.middleware import AgentMiddleware
 import time
 
 # 指标定义
@@ -1168,14 +1176,14 @@ class PrometheusMetricsMiddleware(AgentMiddleware):
 
 ```python
 
-from langgraph.checkpoint.postgres import PostgresSaver
-from langgraph.store.postgres import PostgresStore
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.store.postgres.aio import AsyncPostgresStore
 from psycopg_pool import AsyncConnectionPool
 
 DB_URI = os.getenv("POSTGRES_URI")
-pool = AsyncConnectionPool(DB_URI, max_size=20)
-checkpointer = PostgresSaver(pool)
-store = PostgresStore(pool)
+pool = AsyncConnectionPool(DB_URI, max_size=20, open=False, kwargs={"autocommit": True, "prepare_threshold": 0})
+checkpointer = AsyncPostgresSaver(pool)
+store = AsyncPostgresStore(pool)
 
 agent = create_deep_agent(
     model="openai:gpt-4o",
@@ -1266,7 +1274,7 @@ backend_dev_agent = SubAgent(
     异常说明：[无则写"无"]
     """,
     model="openai:gpt-4o-mini",
-    tools=["read_file", "write_file", "edit_file", "execute"]
+    tools=[]
 )
 
 # 主代理仅传递必要信息
@@ -1282,7 +1290,7 @@ main_agent_system_prompt = """
 
 所有大内容（代码、文档、搜索结果、数据集）必须全部写入文件，主代理与子代理之间**仅传递文件路径，不传递内容本身**，从根源上避免大内容占用上下文 Token。
 
-```python
+```text
 
 【文件系统使用强制规则】
 1. 所有代码、文档、搜索结果、数据内容，只要超过300字，必须通过write_file写入对应目录，禁止直接放在对话上下文里
@@ -1346,7 +1354,7 @@ agent = create_deep_agent(
 
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import SystemMessage
-from deepagents.middleware import AgentMiddleware
+from langchain.agents.middleware import AgentMiddleware
 from collections import defaultdict
 
 class ContextWindowMiddleware(AgentMiddleware):
@@ -1385,7 +1393,7 @@ class ContextWindowMiddleware(AgentMiddleware):
 
 #### 1. 模型分层选型，主强子轻
 
-主代理负责全局规划、复杂决策，用大模型；子代理负责具体执行、标准化任务，用高性价比的轻量模型，实测可降低 60% 以上的 Token 成本，同时轻量模型的窗口限制会强制子代理精简内容。
+主代理负责全局规划、复杂决策，用大模型；子代理负责具体执行、标准化任务，用高性价比的轻量模型，需要合并统计主代理、子代理和重试成本，同时轻量模型的窗口限制会强制子代理精简内容。
 
 ```python
 
@@ -1393,13 +1401,14 @@ class ContextWindowMiddleware(AgentMiddleware):
 backend_dev_agent = SubAgent(
     name="backend_developer",
     model="openai:gpt-4o-mini",
-    ...
+    description="处理后端开发任务",
+    system_prompt="只处理已分配的后端需求",
 )
 
 # 主代理用强推理大模型
 main_agent = create_deep_agent(
     model="openai:gpt-4o",
-    ...
+    subagents=[backend_dev_agent],
 )
 ```
 
@@ -1417,7 +1426,7 @@ main_agent = create_deep_agent(
 
 ```python
 
-from deepagents.middleware import AgentMiddleware
+from langchain.agents.middleware import AgentMiddleware
 from collections import defaultdict
 
 class TokenBudgetMiddleware(AgentMiddleware):
@@ -1466,8 +1475,8 @@ import os
 import asyncio
 from dotenv import load_dotenv
 from deepagents import create_deep_agent, SubAgent
-from langgraph.checkpoint.postgres import PostgresSaver
-from langgraph.store.postgres import PostgresStore
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.store.postgres.aio import AsyncPostgresStore
 from psycopg_pool import AsyncConnectionPool
 
 # 加载环境变量
@@ -1494,7 +1503,7 @@ backend_dev_agent = SubAgent(
     异常说明：[无则写"无"]
     """,
     model="openai:gpt-4o-mini",
-    tools=["read_file", "write_file", "edit_file", "execute"]
+    tools=[]
 )
 
 frontend_dev_agent = SubAgent(
@@ -1507,7 +1516,7 @@ frontend_dev_agent = SubAgent(
     3. 任务完成后，仅按固定格式输出，禁止返回中间执行过程、完整代码内容
     """,
     model="anthropic:claude-3-haiku-20240307",
-    tools=["read_file", "write_file", "edit_file"]
+    tools=[]
 )
 
 # 主代理定义（优化后）
@@ -1530,10 +1539,10 @@ middleware_list = [
 
 async def main():
     # 初始化异步连接池
-    pool = AsyncConnectionPool(DB_URI, max_size=20)
+    pool = AsyncConnectionPool(DB_URI, max_size=20, open=False, kwargs={"autocommit": True, "prepare_threshold": 0})
     async with pool:
-        checkpointer = PostgresSaver(pool)
-        store = PostgresStore(pool)
+        checkpointer = AsyncPostgresSaver(pool)
+        store = AsyncPostgresStore(pool)
 
         # 创建优化后的主代理
         main_agent = create_deep_agent(
@@ -1544,7 +1553,7 @@ async def main():
             middleware=middleware_list,
             enable_context_compaction=True,
             system_prompt=main_agent_system_prompt,
-            tools=["write_todos", "read_todos", "read_file"],
+            tools=[],
             debug=False
         )
 
@@ -1734,7 +1743,7 @@ DeepAgents 的人在闭环，是基于 LangGraph 的检查点能力实现的：
 
 - 当触发中断的时候，LangGraph 会把当前的状态持久化到检查点，然后暂停执行
 
-- 人工审批完成后，开发者可以通过 `agent.invoke(None, config=config)`，从中断处恢复执行，不需要重新执行之前的步骤
+- 人工审批完成后，开发者可以通过 `Command(resume=...)` 配合原线程配置，从中断处恢复执行，不需要重新执行之前的步骤
 
 - 它的优势是：
 
@@ -1791,4 +1800,4 @@ DeepAgents 和 CrewAI 都是多智能体框架，但核心区别是：
 
 - 如果你是要构建非常定制化的智能体，需要完全自定义节点、边、状态机的逻辑，那么应该选择原生 LangGraph，它可以给你最大的灵活性
 
-- 简单来说，DeepAgents 是「开箱即用」的，适合 90% 的企业级业务场景，而原生 LangGraph 是「从零开始」的，适合 10% 的高度定制化的场景
+- 想复用内置规划、文件操作和子代理时先试 Deep Agents。对状态迁移和分支有严格约束时，可以直接编排 LangGraph。

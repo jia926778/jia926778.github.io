@@ -1,10 +1,12 @@
 ---
 title: MarkItDown 使用指南
 date: 2026-04-20 21:30:00
-tags: [MarkItDown, RAG, 文档识别]
+tags: [文档解析, RAG]
 categories: Python
+description: 把多种文档转成 Markdown，检查页眉、页脚、水印和表格的保留情况。
 toc: true
 ---
+
 # MarkItDown 使用指南
 
 ## 一、MarkItDown 基础使用教程
@@ -13,16 +15,18 @@ MarkItDown 是微软开源的 Python 库，核心能力是**将 PDF、Office、�
 
 ### 1.1 安装
 
+按[官方安装说明](https://github.com/microsoft/markitdown)选择格式依赖。先用可复制文本的 PDF 验证，再单独测试图片页。
+
 #### 基础安装（核心功能）
 
 ```
 pip install markitdown
 ```
 
-#### 完整安装（支持所有格式，推荐）
+#### 完整安装（安装可选依赖）
 
 ```
-# 支持PDF、Office、图片OCR、音频转写等全格式
+# 可选依赖不包含所有外部服务。扫描件需另验 OCR，音频需检查解码器
 
 pip install "markitdown[all]"
 ```

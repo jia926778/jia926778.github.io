@@ -1,8 +1,9 @@
 ---
 title: Agent 框架选型：维度、边界与复核纪律
 date: 2026-10-19 20:30:00
-tags: [Agent, 框架选型, LangGraph, 编排, 工程边界, 复核纪律, 代码图谱]
+tags: [Agent, LangGraph]
 categories: AI
+description: 先确定编排、状态和恢复能力缺在哪里，再用小实验选择框架。
 toc: true
 ---
 

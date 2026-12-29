@@ -1,8 +1,9 @@
 ---
 title: Obsidian知识管理 学习手册
 date: 2026-05-05 18:30:00
-tags: [Obsidian, Agent]
-categories: 工具与基础
+tags: [Obsidian, 知识管理]
+categories: 工程实践
+description: 从双链、笔记模板到插件选择，组织一套可回溯的个人资料库。
 toc: true
 ---
 

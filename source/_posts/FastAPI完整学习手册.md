@@ -1,10 +1,12 @@
 ---
 title: FastAPI学习手册
 date: 2026-04-28 19:30:00
-tags: [Python, FastAPI]
+tags: [FastAPI, 后端]
 categories: Python
+description: 从请求校验到依赖注入、认证和数据库连接，搭建一个 Python API。
 toc: true
 ---
+
 # FastAPI完整学习手册
 
 ## 文档核心说明
@@ -35,7 +37,7 @@ FastAPI 是一款现代、高性能的 Python Web 框架，专为构建 API 而�
 
 #### 环境要求
 
-- Python 3.8\+（推荐 3.10\+，支持更简洁的联合类型语法）
+- 本文最小应用使用 Python 3.12，按 [FastAPI 0.170.1](https://pypi.org/project/fastapi/0.170.1/) 验证，该版本要求 Python 3.11 或更高。
 
 - 虚拟环境（推荐 venv/conda，避免全局依赖污染）
 

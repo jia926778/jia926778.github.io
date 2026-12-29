@@ -1,387 +1,95 @@
 ---
 title: 飞书CLI技术文档
 date: 2026-05-17 20:20:00
-tags: [CLI, AI编程]
-categories: 工具与基础
+tags: [CLI, Agent]
+categories: AI
+description: 从安装、授权到命令查询，区分飞书 CLI 中用户与应用的操作范围。
 toc: true
 ---
+
 # 飞书CLI技术文档
 
 
-## 目录
-
-1. [简介](#简介)
-
-2. [快速安装](#快速安装)
-
-3. [基础配置](#基础配置)
-
-4. [核心命令速查](#核心命令速查)
-
-5. [进阶使用技巧](#进阶使用技巧)
-
-6. [AI Agent 集成](#ai-agent-集成)
-
-7. [故障排除](#故障排除)
-
-8. [相关资源](#相关资源)
-
 ## 简介
 
-飞书 CLI 是字节跳动飞书开放平台于 2026 年 3 月 28 日正式开源的官方命令行工具，采用 Go 语言开发，核心定位是 "Built for humans and AI Agents"。它既为人类提供终端高效办公体验，也专为 AI 智能体设计，让 AI 能够直接 "动手操作" 飞书全业务流程。
+我会先在命令行查一次今天的日程，再决定要不要把这步交给 Agent。这个例子可以分清三个问题：程序有没有装好、当前是谁的身份、这个身份究竟能看哪些数据。
 
-### 核心特性
-
-- 官方出品，API 稳定可靠，持续更新迭代
-
-- AI 原生设计，内置 24 个结构化 AI Agent Skills
-
-- 支持 12 个核心业务域，200 + 精选高频命令
-
-- 三层命令体系：快捷命令、API 命令、Raw API
-
-- 凭证本地加密存储，支持 dry-run 预览模式
-
-- 多身份支持，可切换个人用户和机器人身份
+下文命令对照 [larksuite/cli 官方仓库](https://github.com/larksuite/cli) 的个人使用流程整理。未连接组织账号实测。企业集中管理密钥与代用户授权时，先看仓库的企业集成指引。
 
 ## 快速安装
 
-### 推荐一键安装（包含 AI 技能）
-
 ```bash
 npx @larksuite/cli@latest install
+lark-cli --help
 ```
 
-### 国内镜像安装
-
-```bash
-# 安装CLI
-npm install -g @larksuite/cli --registry=https://registry.npmmirror.com
-
-# 安装AI Agent技能
-npx skills add larksuite/cli -y -g
-```
-
-### 版本管理
-
-```bash
-# 查看当前版本
-lark-cli version
-
-# 更新到最新版本
-lark-cli update
-```
+首次试用可以跟随官方安装器。团队部署时记下实际版本，固定同一版本再核对命令。CLI 与 Agent 技能分别安装，技能只提供使用说明，不能代替用户授权。
 
 ## 基础配置
 
-### 身份认证
-
 ```bash
-# 扫码登录飞书账号
+lark-cli config init
 lark-cli auth login
-
-# 查看当前登录状态
 lark-cli auth status
-
-# 查看所有已登录账号
-lark-cli auth list
-
-# 切换登录账号
-lark-cli auth switch <account>
-
-# 退出当前账号
-lark-cli auth logout
+lark-cli calendar +agenda --as user
 ```
 
-### 通用参数
-
-- `--help`: 查看任意命令帮助
-
-- `--dry-run`: 预览操作不执行
-
-- `--json`: 输出 JSON 格式（适合脚本调用）
-
-- `--verbose`: 显示详细日志信息
+按引导选择应用与登录域，只授予当前任务需要的权限。个人日程用用户身份。机器人加入测试群后可以按机器人权限操作，不能据此推断它能读到个人日程。不要把授权码、应用密钥或签名密钥写入项目文件。
 
 ## 核心命令速查
 
+同一个日历用例有三种入口。第一条面向常见任务，第二条列出 API 资源，第三条用于对照底层路径。三者的返回对象不同。
+
+```bash
+lark-cli calendar +agenda
+lark-cli calendar calendars list
+lark-cli api GET /open-apis/calendar/v4/calendars
+lark-cli schema calendar.events.instance_view
+```
+
 ### 消息与群组
 
-```bash
-# 列出最近的聊天列表
-lark-cli chat list
-
-# 搜索聊天
-lark-cli chat search "关键词"
-
-# 发送文本消息
-lark-cli message send --chat <chat_id> --text "消息内容"
-
-# 发送文件
-lark-cli message send --chat <chat_id> --file ./report.pdf
-
-# 发送图片
-lark-cli message send --chat <chat_id> --image ./screenshot.png
-
-# 查看最近20条消息
-lark-cli message list --chat <chat_id> --limit 20
-
-# 回复指定消息
-lark-cli message reply <message_id> --text "回复内容"
-
-# 创建群聊
-lark-cli group create --name "群名称" --members "user1@example.com,user2@example.com"
-
-# 添加群成员
-lark-cli group add-member --chat <chat_id> --members "user3@example.com"
-```
-
-### 云文档
+先检查接收者和身份。下面只预览请求，`oc_xxx` 是占位符。预览通过也不能作为消息送达的凭据。
 
 ```bash
-# 创建空白文档
-lark-cli doc create --title "文档标题"
-
-# 导入本地Markdown为飞书文档
-lark-cli doc import --input ./README.md --title "导入的文档"
-
-# 导出飞书文档为Markdown
-lark-cli doc export <doc_id> -o ./output.md
-
-# 导出文档并下载图片到本地
-lark-cli doc export <doc_id> -o ./output.md --download-images
-
-# 获取文档内容
-lark-cli doc get <doc_id>
-
-# 更新文档内容
-lark-cli doc update <doc_id> --content "# 新标题\n\n新内容"
-
-# 在文档末尾追加内容
-lark-cli doc append <doc_id> --content "\n\n追加的内容"
-
-# 删除文档（移至回收站）
-lark-cli doc delete <doc_id>
-
-# 分享文档给用户（编辑权限）
-lark-cli doc share <doc_id> --user "user@example.com" --permission "edit"
+lark-cli im +messages-send --as bot --chat-id oc_xxx --text "演示提醒" --dry-run
 ```
 
-### 电子表格
+### 文档、表格与团队资源
 
-```bash
-# 创建空白电子表格
-lark-cli sheet create --title "表格标题"
+我用下表定位[官方技能目录](https://github.com/larksuite/cli/tree/main/skills)，再用 `lark-cli schema` 查本机提供的操作与参数。技能名与 CLI 的子命令可能不同，不能直接拼接。
 
-# 导入CSV到电子表格
-lark-cli sheet import --input ./data.csv --sheet <spreadsheet_id>
-
-# 导出工作表为CSV
-lark-cli sheet export <spreadsheet_id> --sheet "Sheet1" -o ./data.csv
-
-# 获取指定范围单元格数据
-lark-cli sheet cell get <spreadsheet_id> --range "Sheet1!A1:C5"
-
-# 设置单个单元格值
-lark-cli sheet cell set <spreadsheet_id> --range "Sheet1!A1" --value "标题"
-
-# 批量设置单元格值
-lark-cli sheet cell batch-set <spreadsheet_id> --range "Sheet1!A2:B3" --values '[["a","b"],["c","d"]]'
-```
-
-### 多维表格
-
-```bash
-# 创建空白多维表格
-lark-cli bitable create --title "多维表格标题"
-
-# 列出多维表格中的所有数据表
-lark-cli bitable table list <app_token>
-
-# 列出数据表中的所有记录
-lark-cli bitable record list <app_token> <table_id>
-
-# 创建新记录
-lark-cli bitable record create <app_token> <table_id> --fields '{"名称":"记录1","状态":"进行中"}'
-
-# 更新记录
-lark-cli bitable record update <app_token> <table_id> <record_id> --fields '{"状态":"已完成"}'
-
-# 删除记录
-lark-cli bitable record delete <app_token> <table_id> <record_id>
-```
-
-### 日历与会议
-
-```bash
-# 查看今日日程（快捷命令）
-lark-cli calendar +agenda
-
-# 查看今日到明天的日程
-lark-cli calendar events list --start-time today --end-time tomorrow
-
-# 创建会议
-lark-cli calendar event create --title "会议标题" --start-time "2026-05-18T10:00:00+08:00" --end-time "2026-05-18T11:00:00+08:00" --attendees "user1@example.com,user2@example.com"
-
-# 查看最近10个已结束的会议
-lark-cli meeting list --status ended --limit 10
-
-# 获取会议逐字稿
-lark-cli meeting transcript <meeting_id>
-
-# 获取会议纪要
-lark-cli meeting minutes <meeting_id>
-```
-
-### 任务管理
-
-```bash
-# 列出所有未完成的任务
-lark-cli task list --status incomplete
-
-# 创建任务并分配给他人
-lark-cli task create --title "任务标题" --assignee "user@example.com" --due-date "2026-05-20"
-
-# 将任务标记为已完成
-lark-cli task update <task_id> --status completed
-
-# 给任务添加评论
-lark-cli task comment <task_id> --text "任务评论"
-
-# 删除任务
-lark-cli task delete <task_id>
-```
-
-### 云空间
-
-```bash
-# 列出云空间根目录文件
-lark-cli drive list
-
-# 上传文件到指定文件夹
-lark-cli drive upload --file ./document.pdf --folder <folder_id>
-
-# 下载文件到本地
-lark-cli drive download <file_token> -o ./downloaded.pdf
-
-# 创建新文件夹
-lark-cli drive mkdir --name "新文件夹" --parent <parent_folder_id>
-
-# 删除文件（移至回收站）
-lark-cli drive delete <file_token>
-```
-
-### 通讯录
-
-```bash
-# 搜索用户
-lark-cli contact user search "张三"
-
-# 获取用户详细信息
-lark-cli contact user get <user_id>
-
-# 列出所有部门
-lark-cli contact department list
-
-# 列出部门成员
-lark-cli contact department members <department_id>
-```
+| 任务 | 先看哪个 Skill | 容易拿错的参数或结果 |
+| --- | --- | --- |
+| 云文档 | `lark-doc` | 创建、读取和更新时区分文档链接、对象标识与正文格式 |
+| 电子表格 | `lark-sheets` | 区分工作簿、工作表和写入范围，先读目标单元格 |
+| 多维表格 | `lark-base` | 记录、字段与视图各有标识，更新前先读列定义 |
+| 日历与会议 | `lark-calendar`、`lark-meeting` | 事件时间范围、时区和会议材料访问权限 |
+| 任务管理 | `lark-task` | 确认负责人、任务列表及完成状态 |
+| 云空间 | `lark-drive` | 上传位置、文件标识、共享权限范围 |
+| 通讯录 | `lark-contact` | 同名用户需二次确认，限制导出字段 |
 
 ## 进阶使用技巧
 
-### 脚本集成
+### 脚本集成、批量操作和定时任务
 
-所有命令都支持`--json`输出，方便在 Shell 脚本或 Python 中解析：
-
-```bash
-# 获取JSON格式的聊天列表
-lark-cli chat list --json > chats.json
-
-# 使用jq解析JSON
-lark-cli chat list --json | jq '.[] | {name: .name, id: .chat_id}'
-```
-
-### 批量操作
-
-结合 xargs 可以实现批量处理：
-
-```bash
-# 批量添加群成员
-cat users.txt | xargs -I {} lark-cli group add-member --chat <chat_id> --members {}
-
-# 批量导出文档
-cat doc_ids.txt | xargs -I {} lark-cli doc export {} -o {}.md
-```
-
-### 定时任务
-
-结合 crontab 可以实现自动化操作：
-
-```bash
-# 每天早上9点发送日报提醒
-0 9 * * * lark-cli message send --chat <chat_id> --text "请大家提交昨日日报"
-
-# 每周五晚上6点自动备份重要文档
-0 18 * * 5 lark-cli doc export <doc_id> -o /backup/weekly/$(date +%Y%m%d).md
-```
+脚本调用前先查看一次响应结构，不要假定所有子命令都返回数组。批量导出时分别记录对象 ID、页游标、写入路径和失败原因。断点恢复只重跑未完成项。定时任务要确认运行账号、凭据可用期、工作目录和时区，先在测试空间手动跑一次。
 
 ## AI Agent 集成
 
-飞书 CLI 原生支持 MCP 协议，可直接在所有主流 AI 编辑器中使用：
+官方技能安装命令会修改全局技能目录。需要接入时，先检查目标工具和已有同名技能，再决定安装范围。
 
-- Claude Code
+```bash
+npx skills add larksuite/cli -y -g
+```
 
-- Cursor
-
-- GitHub Copilot
-
-- Windsurf
-
-- Trae
-
-### AI 快捷命令
-
-直接输入即可，无需复杂参数：
-
-- `+agenda`: 查看今日日程
-
-- `+today`: 查看今日所有待办和会议
-
-- `+tomorrow`: 查看明日安排
-
-- `+meetings`: 查看本周所有会议
-
-- `+tasks`: 查看所有未完成任务
-
-- `+summary`: 生成今日工作摘要
-
-- `+weekly`: 生成本周工作周报
+我会先要求 Agent 只读列出今天的日程和信息来源。接着让它起草提醒，显示目标群、消息文本和发送身份，等我确认。发送前不要把多次重试直接套在写入命令外层，先核对上一次是否已经成功。
 
 ## 故障排除
 
-### 常见问题
-
-1. **登录失败**
-
-    - 确保网络连接正常
-
-    - 尝试使用`lark-cli auth logout`清除缓存后重新登录
-
-    - 检查是否有多个飞书账号冲突
-
-2. **权限不足**
-
-    - 确认你在飞书中拥有对应资源的操作权限
-
-    - 机器人身份需要管理员在开放平台配置相应权限
-
-3. **资源 ID 错误**
-
-    - 资源 ID 可在飞书网页版 URL 中获取
-
-    - 文档 ID 在`/d/`和`/`之间
-
-    - 聊天 ID 在`/im/chat/`之后
+- 找不到命令时，用 `lark-cli --help` 核对实际安装，再对照当前版本的命令树。
+- 授权成功却读不到数据时，核对当前租户、用户或机器人身份、授权范围和对象共享权限。
+- 预览与执行结果不一致时，先查请求目标、返回码和业务回执。分享排障记录前去掉个人标识和凭据。
 
 ## 相关资源
 

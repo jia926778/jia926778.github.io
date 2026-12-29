@@ -1,10 +1,12 @@
 ---
 title: Claude Code 学习手册
 date: 2026-05-17 22:30:00
-tags: [Claude Code, AI编程, Claude]
+tags: [Claude Code, AI编程]
 categories: AI
+description: 从安装、权限到项目规则，了解 Claude Code 如何读代码、改文件和执行测试。
 toc: true
 ---
+
 # Claude Code 学习手册
 
 ## 文档核心说明
@@ -101,6 +103,8 @@ sudo dnf install claude-code
 ```
 
 #### npm 安装
+
+建议优先查阅[官方安装说明](https://code.claude.com/docs/en/setup)，按安装来源选择更新渠道，避免多个可执行文件互相覆盖。
 
 ```bash
 npm install -g @anthropic-ai/claude-code
@@ -241,7 +245,7 @@ claude
 
 - 上下文组装、运行时状态
 
-- 会话持久化、[CLAUDE.md](CLAUDE.md) 系统
+- 会话持久化、`CLAUDE.md` 系统
 
 - 自动记忆、Sidechain 转录
 
@@ -345,7 +349,7 @@ tail -200 app.log | claude -p "分析这些日志中的错误"
 
 - `/help` - 查看帮助
 
-- `/init` - 初始化项目，自动生成 [CLAUDE.md](CLAUDE.md) 文件
+- `/init` - 初始化项目，自动生成 `CLAUDE.md` 文件
 
 - `/model` - 切换使用的模型（Opus, Sonnet, Haiku）
 
@@ -483,7 +487,7 @@ Claude Code 采用**深度防御**策略，多层安全机制相互配合：
 
 #### 文档与协作 Skills
 
-- **readme-generator**：自动生成完整的 [README.md](README.md)
+- **readme-generator**：自动生成完整的 `README.md`
 
 - **changelog-generator**：从 Git 历史生成更新日志
 
@@ -793,7 +797,7 @@ claude config list
 
 3. **定期更新**：定期更新 Claude 和扩展，获取最新优化
 
-4. **缓存优化**：开启 CCH 修复，提升缓存命中率到 95% 以上
+4. **缓存优化**：比较相同任务下的缓存读取量、总费用和响应延迟。
 
 5. **权限模式**：使用`auto`模式，平衡安全与效率
 

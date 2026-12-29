@@ -1,98 +1,152 @@
-/* global CONFIG, NexT, pjax, LocalSearch */
+/* global CONFIG, NexT */
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!CONFIG.path) {
-    // Search DB path
-    console.warn('`hexo-generator-searchdb` plugin is not installed!');
-    return;
-  }
-  const localSearch = new LocalSearch({
-    path             : CONFIG.path,
-    top_n_per_article: CONFIG.localsearch.top_n_per_article,
-    unescape         : CONFIG.localsearch.unescape
-  });
-
   const input = document.querySelector('.search-input');
   const container = document.querySelector('.search-result-container');
+  const overlay = document.querySelector('.search-pop-overlay');
+  let data, opener, loading;
 
-  const inputEventFunction = () => {
-    if (!localSearch.isfetched) return;
-    const searchText = input.value.trim().toLowerCase();
-    const keywords = searchText.split(/[-\s]+/);
-    let resultItems = [];
-    if (searchText.length > 0) {
-      // Perform local searching
-      resultItems = localSearch.getResultItems(keywords);
-    }
-    if (keywords.length === 1 && keywords[0] === '') {
-      container.innerHTML = '<div class="search-result-icon"><i class="fa fa-search fa-5x"></i></div>';
-    } else if (resultItems.length === 0) {
-      container.innerHTML = '<div class="search-result-icon"><i class="far fa-frown fa-5x"></i></div>';
-    } else {
-      resultItems.sort((left, right) => {
-        if (left.includedCount !== right.includedCount) {
-          return right.includedCount - left.includedCount;
-        } else if (left.hitCount !== right.hitCount) {
-          return right.hitCount - left.hitCount;
-        }
-        return right.id - left.id;
-      });
-      const stats = CONFIG.i18n.hits.replace('${hits}', resultItems.length);
-
-      container.innerHTML = `<div class="search-stats">${stats}</div>
-        <hr>
-        <ul class="search-result-list">${resultItems.map(result => result.item).join('')}</ul>`;
-      if (typeof pjax === 'object') pjax.refresh(container);
-    }
-  };
-
-  localSearch.highlightSearchWords(document.querySelector('.post-body'));
-  if (CONFIG.localsearch.preload) {
-    localSearch.fetchData();
+  function terms(value) {
+    return [...new Set(value.trim().toLowerCase().split(/\s+/).filter(Boolean))];
   }
 
-  input.addEventListener('input', inputEventFunction);
-  window.addEventListener('search:loaded', inputEventFunction);
-
-  // Handle and trigger popup window
-  document.querySelectorAll('.popup-trigger').forEach(element => {
-    element.addEventListener('click', () => {
-      NexT.utils.setGutter();
-      document.body.classList.add('search-active');
-      // Wait for search-popup animation to complete
-      setTimeout(() => input.focus(), 500);
-      if (!localSearch.isfetched) localSearch.fetchData();
+  function marked(text, words) {
+    const fragment = document.createDocumentFragment();
+    const escaped = words.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const pattern = new RegExp('(' + escaped.join('|') + ')', 'gi');
+    text.split(pattern).forEach((part, i) => {
+      if (i % 2) {
+        const mark = document.createElement('mark');
+        mark.className = 'found-text';
+        mark.textContent = part;
+        fragment.append(mark);
+      } else fragment.append(part);
     });
-  });
+    return fragment;
+  }
 
-  // Monitor main search box
-  const onPopupClose = () => {
+  function render() {
+    if (!data) return;
+    const words = terms(input.value);
+    if (!words.length) {
+      container.textContent = '输入关键词，多个词用空格分隔。';
+      return;
+    }
+    const list = document.createElement('ul');
+    list.className = 'search-result-list';
+    const score = text => words.filter(word => text.toLowerCase().includes(word)).length;
+    const results = [];
+    for (const post of data) {
+      const titleScore = score(post.title);
+      const matches = post.passages.map(([id, text]) => ({ id, text, count: score(text) }))
+        .filter(hit => hit.count).sort((a, b) => b.count - a.count);
+      const tags = [...post.tags, ...post.categories].join(' · ');
+      if (!titleScore && !matches.length && !score(tags)) continue;
+      results.push({ post, matches, tags, rank: titleScore + (matches[0]?.count || 0) });
+    }
+    for (const { post, matches, tags } of results.sort((a, b) => b.rank - a.rank)) {
+      const li = document.createElement('li');
+      function link(text, hit) {
+        const a = document.createElement('a');
+        const url = new URL(post.url, location.origin);
+        if (hit) {
+          url.searchParams.set('q', input.value.trim());
+          url.hash = encodeURIComponent(hit.id);
+        }
+        a.href = url;
+        a.append(marked(text, words));
+        li.append(a);
+        return a;
+      }
+      link(post.title, matches[0]).className = 'search-result-title';
+      if (!matches.length) li.append(tags);
+      for (const hit of matches.slice(0, CONFIG.localsearch.top_n_per_article)) {
+        const pos = Math.min(...words.map(w => hit.text.toLowerCase().indexOf(w)).filter(n => n >= 0));
+        const start = Math.max(0, pos - 32);
+        const end = pos + 95;
+        link((start ? '…' : '') + hit.text.slice(start, end) + (end < hit.text.length ? '…' : ''), hit);
+      }
+      list.append(li);
+    }
+    container.textContent = results.length ? '找到 ' + results.length + ' 篇文章' : '没有找到匹配内容，试试更短的关键词。';
+    container.append(list);
+    container.scrollTop = 0;
+  }
+
+  async function open() {
+    opener = document.activeElement;
+    NexT.utils.setGutter();
+    document.body.classList.add('search-active');
+    requestAnimationFrame(() => input.focus());
+    if (data || loading) return;
+    loading = true;
+    container.textContent = '正在加载文章索引…';
+    try {
+      const response = await fetch(CONFIG.path);
+      if (!response.ok) throw new Error(response.status);
+      data = await response.json();
+      render();
+    } catch {
+      data = null;
+      container.textContent = '索引加载失败，请关闭后重新打开搜索。';
+    } finally {
+      loading = false;
+    }
+  }
+
+  function close() {
+    if (!document.body.classList.contains('search-active')) return;
     NexT.utils.setGutter('0');
     document.body.classList.remove('search-active');
-  };
+    opener?.focus({ preventScroll: true });
+  }
 
-  document.querySelector('.search-pop-overlay').addEventListener('click', event => {
-    if (event.target === document.querySelector('.search-pop-overlay')) {
-      onPopupClose();
+  function locate() {
+    const body = document.querySelector('article .post-body');
+    if (!body) return;
+    body.querySelectorAll('.found-text').forEach(mark => mark.replaceWith(mark.textContent));
+    body.querySelector('.found-block')?.classList.remove('found-block');
+    const words = terms(new URLSearchParams(location.search).get('q')?.slice(0, 80) || '');
+    if (!words.length || !location.hash) return;
+    let block;
+    try { block = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { return; }
+    if (!block || !body.contains(block)) return;
+    if (!words.some(w => block.textContent.toLowerCase().includes(w))) {
+      block = [...body.querySelectorAll('[id^="hit-"]')].find(el =>
+        words.some(w => el.textContent.toLowerCase().includes(w)));
+      if (!block) return;
     }
-  });
-  document.querySelector('.popup-btn-close').addEventListener('click', onPopupClose);
-  document.addEventListener('pjax:success', () => {
-    localSearch.highlightSearchWords(document.querySelector('.post-body'));
-    onPopupClose();
-  });
-  window.addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
-      event.preventDefault();
-      NexT.utils.setGutter();
-      document.body.classList.add('search-active');
-      setTimeout(() => input.focus(), 500);
-      if (!localSearch.isfetched) localSearch.fetchData();
+    block.normalize();
+    block.classList.add('found-block');
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      if (words.some(w => node.data.toLowerCase().includes(w))) node.replaceWith(marked(node.data, words));
     }
+    const target = block.querySelector('.found-text') || block;
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'center', inline: 'nearest' }));
+  }
+
+  document.querySelectorAll('.popup-trigger').forEach(el => {
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
   });
-  window.addEventListener('keyup', event => {
-    if (event.key === 'Escape') {
-      onPopupClose();
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) container.querySelector('a')?.click();
+  });
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+  document.querySelector('.popup-btn-close').addEventListener('click', close);
+  container.addEventListener('click', e => { if (e.target.closest('a')) close(); });
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      open();
     }
+    if (e.key === 'Escape') close();
   });
+  document.addEventListener('pjax:success', () => { close(); locate(); });
+  window.addEventListener('hashchange', locate);
+  window.addEventListener('pageshow', locate);
 });

@@ -1,8 +1,9 @@
 ---
 title: RAG 检索、解析与评测工程实践
 date: 2026-10-19 21:10:00
-tags: [RAG, 检索, GraphRAG, 文档解析, 评测, 向量数据库, 知识库]
+tags: [RAG, 文档解析, 评测]
 categories: AI
+description: 从资料版面、分块和召回逐层排查答案错误，区分检索与生成问题。
 toc: true
 ---
 

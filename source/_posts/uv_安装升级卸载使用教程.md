@@ -1,8 +1,9 @@
 ---
 title: uv使用一站式教程
 date: 2026-04-13 14:30:00
-tags: [UV, AI]
+tags: [环境管理, CLI]
 categories: Python
+description: 按安装来源选择 uv 的升级与卸载方式，管理解释器、项目与锁文件。
 toc: true
 ---
 
@@ -160,7 +161,7 @@ pip install --upgrade uv
 
 
 
-1. 升级 UV 不会影响你的项目、虚拟环境和依赖，锁文件`uv.lock`完全向后兼容，无需重新生成。
+1. 升级后先在分支里运行 `uv lock --check`。提交锁文件变更前检查 CI 的 uv 版本和依赖差异。
 
 2. 如果升级后提示权限错误，**不要用 sudo 执行升级命令**，UV 是用户级工具，sudo 会导致权限混乱，删除旧的安装文件重新安装即可。
 
@@ -168,21 +169,22 @@ pip install --upgrade uv
 
 ***
 
-## 三、卸载 UV（彻底干净，不残留）
+## 三、按安装来源卸载 uv
 
-同样，根据你的安装方式，选择对应的卸载命令，卸载 UV**不会删除你的任何项目文件、虚拟环境或代码**，放心操作。
+### 1. 独立安装程序
 
-### 1. 官方一键安装的卸载
+先按[官方卸载说明](https://docs.astral.sh/uv/getting-started/installation/#uninstallation)核对路径。以下命令只查询位置，便于区分程序、缓存、解释器和工具。
 
-官方提供了专用的卸载脚本，一键彻底删除：
-
-
-
+```bash
+# macOS 或 Linux，Windows PowerShell 可用 Get-Command uv, uvx -All
+type -a uv uvx
+uv cache dir
+uv python dir
+uv tool dir
+uv tool list
 ```
-curl -LsSf https://astral.sh/uv/install.sh | sh -s -- --uninstall
-```
 
-执行后会自动删除 UV 的二进制、配置、缓存等所有文件。
+确认归属后，独立安装只移除对应的 `uv`、`uvx` 可执行文件，检查 shell 配置里是否还引用原路径。保留正在被项目引用的 Python 与工具。
 
 ### 2. 包管理器安装的卸载
 
@@ -212,43 +214,9 @@ pip uninstall uv
 
 直接删除你下载的`uv`/`uv.exe`二进制文件即可。
 
-### 5. 手动清理残留文件（如果卸载不干净）
+### 5. 检查已有项目
 
-如果卸载后还有残留，可手动删除以下目录（所有安装方式的残留都在这里）：
-
-
-
-```
-# macOS/Linux
-
-rm -rf \~/.local/bin/uv
-
-rm -rf \~/.local/share/uv
-
-rm -rf \~/.config/uv
-
-rm -rf \~/.cache/uv
-
-# Windows（PowerShell）
-
-Remove-Item -Recurse -Force \$env:USERPROFILE\\.local\bin\uv.exe
-
-Remove-Item -Recurse -Force \$env:USERPROFILE\\.local\share\uv
-
-Remove-Item -Recurse -Force \$env:APPDATA\uv
-
-Remove-Item -Recurse -Force \$env:LOCALAPPDATA\uv\Cache
-```
-
-### 卸载注意事项
-
-
-
-1. 卸载 UV 后，你之前用 UV 创建的虚拟环境、项目文件都还在，完全可以正常用，虚拟环境是标准 Python 格式，和 UV 无关。
-
-2. 卸载不会删除你下载的 Python 版本（`uv python install`装的那些），如果要删，手动删`~/.local/share/uv/python`目录即可。
-
-
+虚拟环境可能依赖由 uv 下载的解释器。删除解释器前，用项目虚拟环境的 Python 运行 `python -c "import sys; print(sys.base_prefix)"`，确认它指向哪里。要释放缓存空间可以单独检查 `uv cache clean --help`，不要把整个用户数据目录当缓存。
 
 ***
 

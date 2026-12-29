@@ -1,8 +1,9 @@
 ---
 title: LLM 基础、微调与提示工程备忘
 date: 2026-10-19 21:40:00
-tags: [LLM, Transformer, 微调, LoRA, 提示工程, 注意力机制]
+tags: [大模型, 微调, 提示工程]
 categories: AI
+description: 从注意力机制到 LoRA，区分知识更新、行为训练与提示词调整。
 toc: true
 ---
 
