@@ -4,8 +4,8 @@
 
 # Site
 title: jia926778的个人博客
-subtitle: '记录AI相关的学习和工作经验'
-description: 这是我用Hexo搭建的个人博客，分享技术、生活与思考。
+subtitle: 'AI 应用 · Python · Java'
+description: 我是 jia，记录智能体、检索系统和后端开发中的实验与排障。
 keywords: Hexo, 博客, 技术教程, AI, Python, 大模型, conda, UV, RAG
 author: jia
 language: zh-CN
@@ -73,7 +73,7 @@ meta_generator: true
 # Date / Time format
 date_format: YYYY-MM-DD
 time_format: HH:mm:ss
-updated_option: 'mtime'
+updated_option: 'date'
 
 # Pagination
 per_page: 10
@@ -91,7 +91,8 @@ theme: next
 deploy:
   type: git
   repo: git@github.com:jia926778/jia926778.github.io.git
-  branch: main
+  # 备用 Git 发布只写独立产物分支，本站正常发布由 CI 完成
+  branch: gh-pages
 
 # RSS 订阅配置
 feed:
@@ -103,9 +104,7 @@ feed:
 # 搜索插件配置
 search:
   path: search.json
-  field: post
-  format: html
-  limit: 10000
+
 
 # Sitemap配置
 sitemap:

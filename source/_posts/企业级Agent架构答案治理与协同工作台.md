@@ -1,8 +1,9 @@
 ---
 title: 企业级 Agent 架构、答案治理与协同工作台
 date: 2026-10-20 21:00:00
-tags: [Agent, 企业架构, 答案治理, 工作台, 审计, 选型, 多工具协同]
+tags: [Agent, 可观测性]
 categories: AI
+description: 拆分团队工作台、答案审核和执行证据，明确每一步由谁确认。
 toc: true
 ---
 

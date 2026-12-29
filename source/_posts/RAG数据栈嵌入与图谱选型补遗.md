@@ -1,8 +1,9 @@
 ---
 title: RAG 数据栈、嵌入与图谱选型补遗
 date: 2026-10-20 11:10:00
-tags: [数据栈, 语义层, 嵌入模型, 知识图谱, 缓存, 分块, GraphRAG]
+tags: [RAG, 向量数据库, 知识管理]
 categories: AI
+description: 区分嵌入、图谱和语义层的职责，决定何时需要引入额外组件。
 toc: true
 ---
 

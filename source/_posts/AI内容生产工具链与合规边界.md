@@ -1,8 +1,9 @@
 ---
 title: AI 内容生产工具链与合规边界
 date: 2026-10-20 09:10:00
-tags: [内容生产, AI视频, 分发, 合规, 版权, 变现, 工具链]
+tags: [多模态, 合规]
 categories: AI
+description: 从脚本到分发，哪些素材和授权需要在发布前逐项确认？
 toc: true
 ---
 

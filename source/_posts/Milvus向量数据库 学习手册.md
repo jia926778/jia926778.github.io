@@ -1,8 +1,9 @@
 ---
 title: Milvus学习手册
 date: 2026-04-20 21:30:00
-tags: [Agent, RAG, 向量数据库]
+tags: [向量数据库, RAG]
 categories: AI
+description: 设计集合、字段和索引，用精确检索对照近似检索的召回与延迟。
 toc: true
 ---
 
@@ -142,7 +143,7 @@ index_params.add_index(
     field_name="doc_vector",
     index_type="HNSW",
     metric_type="IP",
-    params={"M": 16, "ef_construction": 200},
+    params={"M": 16, "efConstruction": 200},
     index_name="doc_vector_hnsw"
 )
 
@@ -151,7 +152,7 @@ index_params.add_index(field_name="category", index_type="INVERTED")
 index_params.add_index(field_name="publish_time", index_type="STL_SORT")
 
 # 执行创建
-client.create_index(collection_name=collection_name, index_params=index_params, async=True)
+client.create_index(collection_name=collection_name, index_params=index_params)
 ```
 
 #### 3\.2\.2 查看 / 修改 / 删除索引
@@ -161,15 +162,15 @@ client.create_index(collection_name=collection_name, index_params=index_params, 
 print("所有索引：", client.list_indexes(collection_name=collection_name))
 
 # 2. 查看索引详情
-print("索引详情：", client.describe_index(collection_name=collection_name, field_name="doc_vector"))
+print("索引详情：", client.describe_index(collection_name=collection_name, index_name="doc_vector_hnsw"))
 
-# 3. 修改索引：直接创建新索引，系统自动替换旧索引
+# 3. 修改索引：下段为另一种建索引方案。先在新集合验证，原集合有同字段索引时不要直接叠加
 new_index_params = client.prepare_index_params()
 new_index_params.add_index(field_name="doc_vector", index_type="IVF_SQ8", metric_type="IP", params={"nlist": 4096})
-client.create_index(collection_name=collection_name, index_params=new_index_params, async=True)
+client.create_index(collection_name=collection_name, index_params=new_index_params)
 
 # 4. 删除索引
-# client.drop_index(collection_name=collection_name, field_name="doc_vector")
+# client.drop_index(collection_name=collection_name, index_name="doc_vector_hnsw")
 ```
 
 ### 3\.3 数据的增删改查
@@ -250,8 +251,8 @@ print(f"删除成功，行数：{delete_res['delete_count']}")
 
 |索引类型|构建参数|检索参数|
 |---|---|---|
-|HNSW|`M`（邻居数，推荐 16\-32）、`ef\_construction`（构建候选集，推荐 128\-512）|`ef`（检索候选集，**必须大于 limit**，推荐 64\-256）|
-|IVF 系列|`nlist`（分桶数，推荐√N\~N/10）|`nprobe`（扫描分桶数，推荐 nlist 的 5%\-10%）|
+|HNSW|`M`（邻居数，推荐 16\-32）、`ef\_construction`（构建候选集，推荐 128\-512）|实测对照 FLAT|
+|IVF 系列|`nlist`（分桶数，推荐√N\~N/10）|实测对照 FLAT|
 
 ### 3\.5 标量过滤条件语法
 
@@ -277,12 +278,12 @@ print(f"删除成功，行数：{delete_res['delete_count']}")
 |索引类型|核心原理|召回率|适用场景|
 |---|---|---|---|
 |FLAT|暴力检索，无索引结构|100%|百万级以内小数据、100% 召回要求|
-|IVF\_FLAT|倒排分桶，桶内原始向量|95%\+|百万 \- 千万级数据、平衡召回与速度|
-|IVF\_SQ8|倒排分桶 \+ 标量量化，压缩 75% 内存|90%\-95%|千万 \- 亿级数据、内存有限|
-|IVF\_PQ|倒排分桶 \+ 乘积量化，极致压缩|80%\-90%|亿级以上冷归档数据|
-|HNSW|分层导航小世界图，快速跳转检索|98%\+|千万 \- 亿级热数据、高并发低延迟（生产首选）|
-|SCANN|图索引 \+ 非对称量化，比 HNSW 省 30% 内存|95%\+|平衡性能与内存的线上场景|
-|DISKANN|磁盘图索引，支持百亿级数据|95%\+|百亿级超大规模数据、内存有限|
+|IVF\_FLAT|倒排分桶，桶内原始向量|实测对照 FLAT|百万 \- 千万级数据、平衡召回与速度|
+|IVF\_SQ8|倒排分桶 \+ 标量量化，压缩 75% 内存|实测对照 FLAT|千万 \- 亿级数据、内存有限|
+|IVF\_PQ|倒排分桶 \+ 乘积量化，极致压缩|实测对照 FLAT|亿级以上冷归档数据|
+|HNSW|分层导航小世界图，快速跳转检索|实测对照 FLAT|千万 \- 亿级热数据、高并发低延迟（生产首选）|
+|SCANN|图索引 \+ 非对称量化，比 HNSW 省 30% 内存|实测对照 FLAT|平衡性能与内存的线上场景|
+|DISKANN|磁盘图索引，支持百亿级数据|实测对照 FLAT|百亿级超大规模数据、内存有限|
 |AUTOINDEX|智能自动选择最优索引|自适应|快速落地、无专业运维的场景|
 
 ### 4\.3 多索引特性

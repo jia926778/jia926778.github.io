@@ -1,8 +1,9 @@
 ---
 title: VSCode启动Java项目教程
 date: 2026-05-02 19:30:00
-tags: [VSCode, Java]
+tags: [VS Code, Maven]
 categories: Java
+description: 检查 JDK、插件与构建配置，分别运行单文件和完整 Java 项目。
 toc: true
 ---
 
@@ -18,7 +19,7 @@ VSCode 凭借轻量、高效的特性，已经成为越来越多 Java 开发者�
 
 JDK 是 Java 开发的核心依赖，没有它无法运行任何 Java 程序。
 
-- **版本选择**：推荐选择 LTS 长期支持版本，比如 JDK 17 或 JDK 21，这两个版本拥有至少 6 年的官方维护周期，兼容性和稳定性最佳，也是目前主流的选择。
+- **版本选择**：先核对项目构建文件和 CI 使用的 JDK，再看语言服务器的运行要求。JDK 17、21 是常见的项目版本，具体维护期限取决于发行方。
 
 - **下载渠道**：可以从 OpenJDK 的开源发行版下载，比如 Eclipse Temurin、Amazon Corretto、Azul Zulu，也可以从清华大学开源镜像站下载，速度更快。
 
@@ -95,24 +96,20 @@ VSCode 本身不支持 Java 的原生开发，需要通过插件来实现代码�
 
 ### 3.1 配置 JDK 路径
 
-如果 VSCode 没有自动识别到你的 JDK，我们可以手动指定 JDK 的路径：
+先用命令面板的 `Java: Configure Java Runtime` 检查项目使用的 JDK，分别执行 `java -version`、`javac -version` 和 `mvn -v` 交叉核对。编辑器能补全，终端却编译失败时，这三处可能用了不同的 Java。
 
-1. 按下`Ctrl+,`（macOS 下是`Cmd+,`）打开 VSCode 的设置界面。
+[Java 扩展配置](https://github.com/redhat-developer/vscode-java)已弃用 `java.home`。需要手动指定语言服务器的 JDK 时用 `java.jdt.ls.java.home`。项目运行时单独用 `java.configuration.runtimes` 映射。以下是 Windows 路径示例，实际使用前替换成本机安装目录。
 
-2. 在搜索框中输入`java.home`，找到「Java: Home」配置项。
+```json
+{
+  "java.jdt.ls.java.home": "C:\\Java\\jdk-21",
+  "java.configuration.runtimes": [
+    { "name": "JavaSE-17", "path": "C:\\Java\\jdk-17", "default": true }
+  ]
+}
+```
 
-3. 点击「在 settings.json 中编辑」，在打开的配置文件中添加你的 JDK 路径：
-
-    ```json
-    // Windows示例
-    "java.home": "C:\\Program Files\Java\jdk-17",
-    // macOS/Linux示例
-    // "java.home": "/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home",
-    ```
-
-    > 注意：路径需要替换成你自己的 JDK 安装路径，Windows 下路径的反斜杠需要用双反斜杠`\\`转义。
-    >
-    >
+Maven 或 Gradle 项目还要核对构建文件与工具链。修改语言服务器的路径后重启 VS Code，重新载入项目。
 
 ### 3.2 常用优化配置
 
@@ -122,8 +119,8 @@ VSCode 本身不支持 Java 的原生开发，需要通过插件来实现代码�
 // 解决中文乱码问题
 "files.encoding": "utf-8",
 "java.jdt.ls.vmargs": "-Dfile.encoding=utf-8",
-// 配置Maven阿里云镜像，提升依赖下载速度
-"maven.settings": "~/maven/settings.xml",
+// 需要自定义 Maven 配置时，改为本机文件的绝对路径
+"java.configuration.maven.userSettings": "/path/to/settings.xml",
 // 开启自动保存
 "files.autoSave": "afterDelay",
 ```
@@ -273,7 +270,7 @@ VSCode 的 Java 调试功能非常强大，可以帮助你快速排查代码问�
 
 ### ❌ 问题 4：VSCode 提示「找不到 JDK」
 
-- 检查你在`settings.json`中配置的`java.home`路径是否正确，必须指向 JDK 的根目录，而不是 JRE。
+- 先区分项目和语言服务器的 JDK，再核对 `java.jdt.ls.java.home` 指向的目录。
 
 - 检查系统环境变量中的`JAVA_HOME`是否配置正确。
 

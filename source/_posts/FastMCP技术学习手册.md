@@ -1,10 +1,12 @@
 ---
 title: FastMCP学习手册
 date: 2026-05-03 19:30:00
-tags: [Agent, FastMCP]
+tags: [MCP, Agent]
 categories: AI
+description: 写一对可互相调用的服务端与客户端，再看传输方式、鉴权和中间件。
 toc: true
 ---
+
 # FastMCP技术学习手册
 
 ## 文档核心说明
@@ -31,9 +33,9 @@ MCP（模型上下文协议）是 Anthropic 推出的开放式协议，为 LLM �
 
 ### 1.3 版本说明
 
-- 稳定版推荐：生产环境固定版本号（如 `fastmcp==2.11.3`），避免自动升级带来的破坏性变更
+- 快速入门的 greet 示例按 [FastMCP](https://gofastmcp.com/docs/getting-started/quickstart) 4.2.12、Python 3.12 验证。后面的 2.11.3 配置是旧项目记录，迁移时单独验证认证和中间件。
 
-- 版本迁移：从官方 MCP SDK 的 FastMCP 1.0 迁移，只需修改导入语句 `from mcp.server.fastmcp import FastMCP` → `from fastmcp import FastMCP`
+- 官方 SDK 与独立 fastmcp 包版本独立。迁移时先列出工具，再对照参数、传输与返回值。
 
 - 核心版本特性：
 
@@ -58,7 +60,7 @@ MCP（模型上下文协议）是 Anthropic 推出的开放式协议，为 LLM �
 #### 方式 1：pip 安装（最简）
 
 ```bash
-pip install fastmcp
+pip install fastmcp==4.2.12
 ```
 
 #### 方式 2：uv 安装（推荐，性能更优）
@@ -256,8 +258,8 @@ python my_server.py
 
 ```python
 if __name__ == "__main__":
-    # HTTP模式，端口8000，支持远程访问
-    mcp.run(transport="http", port=8000)
+    # HTTP 模式，绑定回环地址供本机验证
+    mcp.run(transport="http", host="127.0.0.1", port=8000)
 ```
 
 启动后，新建 `test_client.py` 编写测试客户端代码：
@@ -268,7 +270,7 @@ from fastmcp import Client
 
 async def test_server():
     # 连接到本地HTTP服务器
-    client = Client("http://localhost:8000/mcp")
+    client = Client("http://127.0.0.1:8000/mcp")
 
     async with client:
         # 1. 列出所有可用工具
@@ -373,7 +375,7 @@ def get_user_profile(user_id: int) -> dict:
 
 ```python
 async def read_resource():
-    client = Client("http://localhost:8000/mcp")
+    client = Client("http://127.0.0.1:8000/mcp")
     async with client:
         # 读取静态资源
         server_info = await client.read_resource("config://server/info")
@@ -425,7 +427,7 @@ def code_review(language: str, code: str) -> list[Message]:
 
 ```python
 async def get_prompt():
-    client = Client("http://localhost:8000/mcp")
+    client = Client("http://127.0.0.1:8000/mcp")
     async with client:
         # 获取调试代码的提示模板，传入参数
         prompt = await client.get_prompt(
@@ -911,7 +913,7 @@ from fastmcp import Client
 async def test_production_server():
     # 连接到本地 HTTP 服务器
     client = Client(
-        "http://localhost:8000/mcp",
+        "http://127.0.0.1:8000/mcp",
         headers={"x-api-key": "your_secure_api_key_123"}
     )
 

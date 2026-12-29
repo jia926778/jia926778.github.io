@@ -1,8 +1,9 @@
 ---
 title: VS Code Data Wrangler使用教程
 date: 2026-04-15 10:30:00
-tags: [VSCode, Data Wrangler, 数据分析]
+tags: [VS Code, 数据分析]
 categories: Python
+description: 在 VS Code 里清洗表格，将界面操作导出为可复用的 Python 代码。
 toc: true
 ---
 

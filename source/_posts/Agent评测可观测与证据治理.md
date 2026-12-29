@@ -1,8 +1,9 @@
 ---
 title: Agent 评测、可观测与证据治理
 date: 2026-10-19 21:00:00
-tags: [Agent, 评测, 可观测, 证据治理, 金标, 验收, 审计]
+tags: [Agent, 评测, 可观测性]
 categories: AI
+description: 如何把一次错误回答追到具体任务、模型调用和业务回执？
 toc: true
 ---
 

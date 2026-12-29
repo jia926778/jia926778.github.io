@@ -1,8 +1,9 @@
 ---
 title: 大模型微调与RAG技术问答
 date: 2026-04-14 13:30:00
-tags: [微调, RAG, 大模型]
+tags: [微调, 大模型, RAG]
 categories: AI
+description: 对比 LoRA、监督微调与检索增强，区分参数学习和外部知识。
 toc: true
 ---
 

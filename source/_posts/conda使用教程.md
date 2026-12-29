@@ -1,8 +1,9 @@
 ---
 title: conda使用教程
 date: 2026-04-14 14:30:00
-tags: [conda, Python, AI]
+tags: [环境管理]
 categories: Python
+description: 安装 Miniconda，隔离项目依赖，导出并复建 Python 环境。
 toc: true
 ---
 
@@ -19,7 +20,7 @@ Miniconda 是 Anaconda 的极简精简版，仅包含 `conda` 包管理器、Pyt
 
 ## 二、安装前准备
 
-1. 系统要求：Windows 10+/macOS 10.15+/Linux 主流发行版，仅支持 64 位系统。
+1. 先核对 [Miniconda 支持的系统和架构](https://www.anaconda.com/docs/getting-started/miniconda/system-requirements)。当前安装包列出的环境包括 Windows 11 24H2 或以上、Apple Silicon 的 macOS 12.1 或以上，以及符合系统库要求的 Linux。
 
 2. 关键注意事项：
 
@@ -68,13 +69,13 @@ Miniconda 是 Anaconda 的极简精简版，仅包含 `conda` 包管理器、Pyt
 
 1. 下载安装包
 
-    - 芯片区分：Intel 芯片选 x86_64 版本，Apple M 系列芯片选 Apple Silicon 版本。
+    - 此处按 Apple Silicon 原生终端演示，`uname -m` 应为 `arm64`。Intel Mac 不在当前支持列表中，需另核归档版本与维护状态。
 
     - 终端一键下载：
 
         ```bash
 
-        curl https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-$(uname -m).sh -o ~/Downloads/miniconda.sh
+        curl -fSL https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh -o ~/Downloads/miniconda.sh
         ```
 
 2. 终端安装流程

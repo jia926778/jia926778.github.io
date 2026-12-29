@@ -1,8 +1,9 @@
 ---
 title: RAGFlow 学习教程
 date: 2026-03-24 18:30:00
-tags: [RAGFlow, RAG]
+tags: [RAG, 部署]
 categories: AI
+description: 从文档入库到检索与问答接口，排查 RAGFlow 的部署和调用问题。
 toc: true
 ---
 
@@ -10,7 +11,7 @@ toc: true
 
 ## 文档核心说明
 
-本文档是基于 RAGFlow 最新稳定版（v0\.16\+）的标准化学习资料，整合了多轮技术会话的核心内容，去重重构后形成符合学习认知的完整知识体系。
+本文记录 v0.16 时期的操作界面。新部署先选定 [RAGFlow 发布标签](https://github.com/infiniflow/ragflow/releases)，在该标签下取 Compose 文件、环境变量和 SDK 示例。
 
 - **适用人群**：RAG 技术学习者、RAGFlow 运维人员、企业架构师、业务系统集成开发者
 
@@ -403,7 +404,7 @@ for message in session.ask(
 
 #### 3\. OpenAI 兼容接口
 
-RAGFlow 提供完全兼容 OpenAI 格式的接口，可直接使用 OpenAI SDK 无缝切换：
+部分接口可以复用 OpenAI 客户端。切换前核对服务路径、鉴权、模型标识与流式响应。
 
 ```python
 from openai import OpenAI

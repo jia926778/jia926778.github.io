@@ -9,6 +9,7 @@
 # ---------------------------------------------------------------
 custom_file_path:
   style: source/_data/styles.styl
+  head: source/_data/head.njk
   bodyEnd: source/_data/body-end.njk
 
 # ---------------------------------------------------------------
@@ -16,24 +17,10 @@ custom_file_path:
 # ---------------------------------------------------------------
 scheme: Pisces
 
-# Dark Mode
-darkmode: true
-
-# Darkmode switch button (hexo-next-darkmode plugin)
-darkmode_js:
-  enable: true
-  bottom: '64px'
-  right: 'unset'
-  left: '32px'
-  time: '0.5s'
-  mixColor: 'transparent'
-  backgroundColor: 'transparent'
-  buttonColorDark: '#100f2c'
-  buttonColorLight: '#fff'
-  isActivated: false
-  saveInCookies: true
-  label: '🌓'
-  autoMatchOsTheme: true
+# 明暗模式由首屏脚本统一选择，避免两次反色。
+darkmode: false
+excerpt_description: true
+read_more_btn: false
 
 # ---------------------------------------------------------------
 # Site Information Settings
@@ -131,7 +118,7 @@ tagcloud:
 # Set the text alignment in posts / pages.
 text_align:
   desktop: justify
-  mobile: justify
+  mobile: left
 
 # Browser header panel color.
 theme_color:
@@ -285,7 +272,7 @@ gitalk:
   github_id: jia926778
   repo: jia926778.github.io
   client_id: Iv23liVphA8jcXJlAbTm
-  client_secret: 027a9972235ab3d6cbdbc97770c5737dda0e005b
+  client_secret:
   admin_user: jia926778
   distraction_free_mode: true
   proxy: # 需填入CORS代理地址，如 https://your-proxy.workers.dev/https://github.com/login/oauth/access_token
@@ -332,7 +319,7 @@ algolia_search:
 local_search:
   enable: true
   trigger: auto
-  top_n_per_article: 1
+  top_n_per_article: 3
   unescape: false
   preload: false
   preview: true

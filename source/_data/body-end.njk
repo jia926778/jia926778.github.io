@@ -1,19 +1,20 @@
-<!-- 自定义脚本注入到 body 末尾：本地搜索命中后滚动到首个关键词位置 -->
 <script>
-(function () {
-  function scrollToHit() {
-    // 仅定位正文内的搜索高亮关键词，排除搜索弹窗自身
-    var mark = document.querySelector('.post-body .search-keyword');
-    if (mark) {
-      mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+(() => {
+  const button = document.querySelector('.scheme-switch');
+  const root = document.documentElement;
+  function display(mode) {
+    root.dataset.theme = mode;
+    button.setAttribute('aria-pressed', String(mode === 'dark'));
+    button.textContent = mode === 'dark' ? '☀　切换浅色' : '☾　切换深色';
   }
-  function schedule() {
-    // 插件高亮为同步插入 <mark>，这里延时两帧等待渲染完成后再定位
-    setTimeout(scrollToHit, 120);
-    setTimeout(scrollToHit, 400);
-  }
-  document.addEventListener('DOMContentLoaded', schedule);
-  document.addEventListener('pjax:success', schedule);
+  display(root.dataset.theme);
+  button.addEventListener('click', () => {
+    display(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    try { localStorage.setItem('jia-scheme', root.dataset.theme); } catch {}
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+    try { if (localStorage.getItem('jia-scheme')) return; } catch {}
+    display(event.matches ? 'dark' : 'light');
+  });
 })();
 </script>

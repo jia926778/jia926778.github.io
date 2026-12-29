@@ -1,8 +1,9 @@
 ---
 title: MiniMind-O 学习手册
 date: 2026-05-08 14:30:00
-tags: [MiniMind-O, 多模态, 大模型]
+tags: [多模态, 大模型, 微调]
 categories: AI
+description: 沿着多模态输入、推理和语音输出理解 MiniMind-O 的训练阶段。
 toc: true
 ---
 
@@ -30,7 +31,7 @@ toc: true
 
 ### 1.1 定位与核心价值
 
-MiniMind-O 是 2026 年 5 月 5 日由光子平方开源的**史上最小完整 Omni 模型**（支持文本、语音、图像多模态输入输出的端到端统一模型），核心特点：
+[MiniMind-O](https://github.com/jingyaogong/minimind-o) 是一个轻量多模态研究项目。下文的训练时长和资源数字属于特定设置，复现时要固定代码与权重，分开核算主干、编码器和语音模块。
 
 - 主干参数仅**0.1B**，约是 Mini-Omni 的 1/5
 
@@ -1099,7 +1100,7 @@ python voice_assistant.py
 
 ## 核心知识点速览
 
-- MiniMind-O 是史上最小完整 Omni 模型，主干仅**0.1B 参数**，支持三模输入和流式语音输出，全链路开源
+- MiniMind-O 是轻量 Omni 模型，主干仅**0.1B 参数**，支持三模输入和流式语音输出，全链路开源
 
 - 采用**Thinker-Talker 双路径架构**，分离语义规划与声学渲染，解决传统级联方案的信息丢失问题
 

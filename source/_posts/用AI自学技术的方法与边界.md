@@ -1,8 +1,9 @@
 ---
 title: 用 AI 自学技术的方法与边界
 date: 2026-10-20 09:40:00
-tags: [自学, AI学习, 思维模型, 做中学, 自测, 知识管理]
+tags: [知识管理, 大模型]
 categories: AI
+description: 把资料阅读变成小实验，用反例和自测检查自己是否理解。
 toc: true
 ---
 

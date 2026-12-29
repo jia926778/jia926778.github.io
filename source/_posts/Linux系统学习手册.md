@@ -1,10 +1,12 @@
 ---
 title: Linux系统学习手册
 date: 2026-03-24 20:30:00
-tags: [Linux]
-categories: 工具与基础
+tags: [Linux, 部署]
+categories: 工程实践
+description: 从文件权限和进程管理到网络排障，按系统任务查找常用命令。
 toc: true
 ---
+
 # Linux系统学习手册
 ## 文档核心说明
 本文档适用于Linux零基础入门学习者、后端开发人员、运维工程师，内容覆盖从Linux基础认知到企业级运维的全链路核心知识，所有操作均适配Ubuntu 24.04、Rocky Linux 9等主流发行版，核心知识点、操作步骤、避坑要点均经过实操验证，可直接作为Linux学习与日常运维的参考手册。
@@ -25,7 +27,7 @@ Linux发行版分为桌面端与服务器端两大阵营，主流选型对比如
 | Ubuntu 24.04 LTS | APT | 桌面/服务器通用 | 新手、开发者、云原生场景 | 文档最全、社区最活跃、硬件兼容好、Docker/K8s生态最强 |
 | Linux Mint | APT | 桌面端 | Windows迁移用户、纯新手 | 界面符合Windows使用习惯、开箱即用、稳定无强制Snap |
 | Debian 12 | APT | 服务器/轻量场景 | 极致稳定需求、小内存VPS | 资源占用极低、纯净开源、稳定性拉满，适合长期运行的服务 |
-| Rocky Linux/AlmaLinux | DNF | 企业级服务器 | 企业生产环境、数据库服务 | 100%兼容RHEL、免费开源、企业级稳定、SELinux安全体系完善 |
+| Rocky Linux/AlmaLinux | DNF | 企业级服务器 | 企业生产环境、数据库服务 | 与 RHEL 的兼容范围需按发行版本核对、免费开源、企业级稳定、SELinux安全体系完善 |
 | Fedora 44 | DNF | 桌面/开发 | 技术爱好者、前沿开发者 | 集成最新开源技术、软件更新快、RedHat上游版本 |
 | Arch Linux | Pacman | 极客定制 | 高级用户、DIY爱好者 | 滚动更新、软件永远最新、AUR仓库覆盖海量软件、文档极其完善 |
 

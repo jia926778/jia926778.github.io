@@ -1,10 +1,12 @@
 ---
 title: Maven 学习手册
 date: 2026-04-26 19:30:00
-tags: [Java, Maven]
+tags: [Maven, 后端]
 categories: Java
+description: 从 JDK 和仓库配置到依赖冲突，走一遍 Java 项目的构建流程。
 toc: true
 ---
+
 # Maven 全流程学习手册
 
 ## 文档核心说明
@@ -39,7 +41,7 @@ javac -version
 
 - 官方下载地址：[https://maven.apache.org/download.cgi](https://maven.apache.org/download.cgi)
 
-- 生产环境推荐：**最新稳定版 apache-maven-3.9.15**
+- 示例版本为 apache-maven-3.9.15。维护项目先查 Maven Wrapper，新项目从[官方下载页](https://maven.apache.org/download.cgi)核对版本与 JDK 要求。
 
 - 安装包选择规则：
 

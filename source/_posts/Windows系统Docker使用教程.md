@@ -1,10 +1,12 @@
 ---
 title: Windows系统Docker使用教程
 date: 2026-04-16 21:30:00
-tags: [Docker, 大模型]
-categories: 工具与基础
+tags: [Docker, 部署]
+categories: 工程实践
+description: 在 Windows 上配置 Docker Desktop，练习镜像、容器、卷和 Compose。
 toc: true
 ---
+
 # Windows系统Docker使用教程
 
 本文档整合了 Windows 系统下 Docker Desktop 从安装、配置、使用到问题排查的全流程内容，覆盖 WSL 2 后端全场景，适配 Windows 10/11 64 位系统。

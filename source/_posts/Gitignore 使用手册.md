@@ -1,10 +1,12 @@
 ---
 title: Gitignore 使用手册
 date: 2026-05-11 13:30:00
-tags: [gitignore, Git]
-categories: 工具与基础
+tags: [Git]
+categories: 工程实践
+description: 从路径匹配和例外规则入手，定位 Git 为什么仍在跟踪某个文件。
 toc: true
 ---
+
 # Gitignore 使用手册
 
 

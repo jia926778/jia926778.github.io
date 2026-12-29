@@ -1,0 +1,8 @@
+<script>
+(() => {
+  let mode;
+  try { mode = localStorage.getItem('jia-scheme'); } catch {}
+  document.documentElement.dataset.theme = mode === 'dark' || mode === 'light'
+    ? mode : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+</script>

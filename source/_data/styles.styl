@@ -5,78 +5,34 @@
 
 /* 全局变量 - 浅色模式 */
 :root {
-  --text-primary: #1a1a1a;
-  --text-secondary: #666666;
-  --text-tertiary: #999999;
+  --text-primary: #202636;
+  --text-secondary: #424c5d;
+  --text-tertiary: #636b79;
   --bg-primary: #ffffff;
   --bg-secondary: #f7f7f7;
   --bg-tertiary: #f0f0f0;
   --border-color: #e5e5e5;
   --border-light: #f0f0f0;
-  --accent-color: #635bff;
+  --accent-color: #5149ce;
   --accent-hover: #4b45c6;
   --code-bg: #f7f7f7;
-  --code-text: #1a1a1a;
+  --code-text: #202636;
 }
 
 /* 深色模式变量 - 使用 NexT 主题正确的选择器 */
 html[data-theme="dark"] {
   --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --text-tertiary: #808080;
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #1a1a1a;
-  --bg-tertiary: #2a2a2a;
-  --border-color: #333333;
-  --border-light: #2a2a2a;
-  --accent-color: #7c73ff;
+  --text-secondary: #ced6e2;
+  --text-tertiary: #a7b2c6;
+  --bg-primary: #151922;
+  --bg-secondary: #202636;
+  --bg-tertiary: #2b3446;
+  --border-color: #414c61;
+  --border-light: #2b3446;
+  --accent-color: #afaaff;
   --accent-hover: #9589ff;
-  --code-bg: #1a1a1a;
+  --code-bg: #202636;
   --code-text: #ffffff;
-}
-
-/* hexo-next-darkmode (darkmode-js) 手动切换会把 class 加到 <body> 上，
-   与上面 html[data-theme="dark"] 选择器不匹配，需在此同步覆盖暗色变量，
-   否则主内容区 / 侧边栏仍取浅色变量，出现浅色文字配浅色背景的错乱。 */
-body.darkmode--activated,
-html.darkmode--activated {
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --text-tertiary: #808080;
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #1a1a1a;
-  --bg-tertiary: #2a2a2a;
-  --border-color: #333333;
-  --border-light: #2a2a2a;
-  --accent-color: #7c73ff;
-  --accent-hover: #9589ff;
-  --code-bg: #1a1a1a;
-  --code-text: #ffffff;
-}
-
-/* 暗色下：主内容区 / 侧边栏背景显式取暗色变量，避免 darkmode-js 反色滤镜残留 */
-body.darkmode--activated .main-inner,
-body.darkmode--activated .sidebar-inner,
-body.darkmode--activated .site-nav {
-  background: var(--bg-primary);
-}
-
-/* 同时支持 prefers-color-scheme 媒体查询（自动深色模式） */
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) {
-    --text-primary: #ffffff;
-    --text-secondary: #a0a0a0;
-    --text-tertiary: #808080;
-    --bg-primary: #0a0a0a;
-    --bg-secondary: #1a1a1a;
-    --bg-tertiary: #2a2a2a;
-    --border-color: #333333;
-    --border-light: #2a2a2a;
-    --accent-color: #7c73ff;
-    --accent-hover: #9589ff;
-    --code-bg: #1a1a1a;
-    --code-text: #ffffff;
-  }
 }
 
 /* 基础样式 */
@@ -97,7 +53,7 @@ body {
 
 /* 侧边栏品牌区域（含站点标题） */
 .site-brand-container {
-  background: var(--accent-color);
+  background: #453eb4;
 }
 
 .site-meta {
@@ -388,8 +344,8 @@ body {
   line-height: 1.75;
 }
 
-/* 代码高亮 - 由NexT主题的highlight.js主题控制配色(light:default, dark:stackoverflow-dark) */
-/* 自定义CSS仅覆盖行号和代码区基础样式，不覆盖语法高亮颜色，确保深色模式下对比度正常 */
+
+
 
 /* 代码块语言标识符 - 覆盖NexT默认的水印透明度(0.1) */
 .code-lang {
@@ -525,14 +481,14 @@ body {
    搜索框样式
    ============================================================ */
 
-.local-search-popup {
+.search-popup {
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
 
-.local-search-popup input {
+.search-popup input {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
@@ -541,28 +497,28 @@ body {
   font-size: 14px;
 }
 
-.local-search-popup input:focus {
+.search-popup input:focus {
   border-color: var(--accent-color);
   box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.1);
 }
 
-.local-search-popup .search-result-list {
+.search-popup .search-result-list {
   border-top: 1px solid var(--border-color);
 }
 
-.local-search-popup .search-result-list li {
+.search-popup .search-result-list li {
   border-bottom: 1px solid var(--border-light);
   padding: 12px 16px;
 }
 
-.local-search-popup .search-result-title {
+.search-popup .search-result-title {
   color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
   margin-bottom: 4px;
 }
 
-.local-search-popup .search-keyword {
+.search-popup .search-keyword {
   color: var(--accent-color);
   font-weight: 600;
   text-shadow: none;
@@ -624,27 +580,26 @@ body {
    标签云样式
    ============================================================ */
 
-.tag-cloud {
+.tag-cloud-tags {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
-.tag-cloud .tag-cloud-item {
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
+.tag-cloud-tags a, .post-tags a {
+  margin: 0;
+  padding: 4px 12px;
   border: 1px solid var(--border-color);
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 500;
-  transition: all 0.2s ease;
+  border-radius: 6px;
+  font-size: 15px !important;
+  color: var(--text-secondary) !important;
+  background: var(--bg-secondary);
 }
 
-.tag-cloud .tag-cloud-item:hover {
-  background: var(--accent-color);
-  color: #ffffff;
+.tag-cloud-tags a:hover, .post-tags a:hover {
   border-color: var(--accent-color);
+  color: var(--accent-color) !important;
 }
 
 /* ============================================================
@@ -703,4 +658,200 @@ body {
   .posts-expand .post-body {
     font-size: 15px;
   }
+}
+
+/* 页面与 NexT 组件共用一份颜色。 */
+html[data-theme] {
+  --body-bg-color: var(--bg-secondary);
+  --content-bg-color: var(--bg-primary);
+  --card-bg-color: var(--bg-primary);
+  --text-color: var(--text-primary);
+  --link-color: var(--text-secondary);
+  --link-hover-color: var(--accent-color);
+  --blockquote-color: var(--text-secondary);
+  --table-row-odd-bg-color: var(--bg-secondary);
+  --table-row-hover-bg-color: var(--bg-tertiary);
+  --menu-item-bg-color: var(--bg-secondary);
+  --highlight-foreground: var(--code-text);
+  --highlight-background: var(--code-bg);
+  --highlight-gutter-background: var(--bg-tertiary);
+  --highlight-gutter-foreground: var(--text-tertiary);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] figure.highlight {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--body-bg-color);
+}
+
+.scheme-switch {
+  display: block;
+  width: 100%;
+  padding: 10px 20px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+}
+
+.scheme-switch:hover {
+  background: var(--bg-secondary);
+}
+
+.reading-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.reading-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.reading-heading a {
+  font-size: 14px;
+  color: var(--accent-color);
+  border: 0;
+}
+
+.index .post-header, .index .post-body {
+  text-align: left;
+}
+
+.index .post-block {
+  padding: 0 0 24px;
+  margin: 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.index .post-eof {
+  display: none;
+}
+
+.index .post-title {
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+.index .post-header {
+  margin-bottom: 10px;
+}
+
+.index .post-meta-break {
+  flex-basis: 0;
+  margin-left: 1em;
+}
+
+.index .post-meta {
+  justify-content: flex-start;
+  margin: 4px 0 10px;
+  font-size: 13px;
+}
+
+.index .post-body p {
+  margin: 0;
+}
+
+.post-body {
+  overflow-wrap: anywhere;
+}
+
+.post-body table:not(.highlight table) {
+  display: block;
+  overflow-x: auto;
+}
+
+.post-body th, .post-body td, .post-body blockquote, .post-body hr {
+  border-color: var(--border-color);
+}
+
+.posts-expand .post-body figure.highlight {
+  overflow: auto;
+}
+
+.search-popup .search-header, .search-popup .popup-btn-close {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 0;
+}
+
+.search-popup .search-input, .search-popup .search-input-container {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.search-popup .search-result-list {
+  list-style: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.search-popup .search-result-list a {
+  display: block;
+  padding: 6px 0;
+  line-height: 1.6;
+  border: 0;
+}
+
+.search-popup a:hover, .search-popup a:focus-visible {
+  color: var(--accent-color);
+}
+
+.search-popup mark, .post-body .found-text {
+  color: #302304;
+  background-color: #ffdf82;
+}
+
+.post-body .found-block {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+  background-color: var(--bg-secondary);
+}
+
+.pagination {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 767px) {
+  .posts-expand .post-title { font-size: 19px; }
+  .index.posts-expand { gap: 18px; }
+  .index .post-meta-break { flex-basis: 100%; margin: 0; }
+  .main-inner { min-width: 0; }
+  .posts-expand .post-body { text-align: left; }
+  .search-popup .search-result-container { padding: 8px 14px; }
+}
+
+/* 同时覆盖 Hexo 静态标记和 NexT 在运行时添加的 hljs 前缀。 */
+:root {
+  --syntax-key: #76329b;
+  --syntax-value: #0b684b;
+  --syntax-comment: #616c7c;
+}
+html[data-theme="dark"] {
+  --syntax-key: #d8b3ff;
+  --syntax-value: #8cdcc3;
+  --syntax-comment: #acb9ca;
+}
+.highlight .keyword, .highlight .hljs-keyword, .highlight .built_in, .highlight .hljs-built_in, .highlight .attr, .highlight .hljs-attr,
+.highlight .selector-tag, .highlight .hljs-selector-tag, .highlight .title, .highlight .hljs-title { color: var(--syntax-key); }
+.highlight .string, .highlight .hljs-string, .highlight .literal, .highlight .hljs-literal, .highlight .number, .highlight .hljs-number,
+.highlight .variable, .highlight .hljs-variable { color: var(--syntax-value); }
+.highlight .comment, .highlight .hljs-comment, .highlight .meta, .highlight .hljs-meta { color: var(--syntax-comment); }
+html[data-theme="dark"] .highlight .line .hljs-punctuation,
+html[data-theme="dark"] .highlight .line .hljs-operator,
+html[data-theme="dark"] .highlight .line .hljs-subst,
+html[data-theme="dark"] .highlight .line .hljs-params {
+  color: var(--code-text);
 }

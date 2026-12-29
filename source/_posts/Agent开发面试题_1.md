@@ -1,8 +1,9 @@
 ---
 title: Agent开发面试题
 date: 2026-05-16 13:30:00
-tags: [面试题, Agent, AI]
+tags: [Agent, 面试, RAG]
 categories: AI
+description: 按工具、记忆、架构和检索整理常见问题，练习解释系统为什么这样设计。
 toc: true
 ---
 

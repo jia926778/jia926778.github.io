@@ -1,10 +1,12 @@
 ---
 title: RAG 系统评估
 date: 2026-04-24 19:30:00
-tags: [RAG, RAG 系统评估]
+tags: [RAG, 评测]
 categories: AI
+description: 用标注样本分别检查召回、排序、忠实度与答案正确性。
 toc: true
 ---
+
 # RAG 系统评估
 
 ## 文档核心说明

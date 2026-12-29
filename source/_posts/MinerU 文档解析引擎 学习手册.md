@@ -1,8 +1,9 @@
 ---
 title: MinerU 文档解析引擎 学习手册
 date: 2026-04-22 18:30:00
-tags: [MinerU, RAG, 大模型]
+tags: [文档解析, RAG]
 categories: AI
+description: 按 PDF、扫描件和图片选择解析后端，核对输出文件与部署条件。
 toc: true
 ---
 
@@ -14,9 +15,9 @@ toc: true
 
 1. 产品定位与同类型工具对比选型
 
-2. 全平台环境准备与三种安装部署方式
+2. 4.5.6 的运行环境与安装
 
-3. 4 种核心使用方式的实操教程与参数详解
+3. 单次转换、文档库、WebUI 和任务接口
 
 4. 底层双引擎架构与端到端处理流程原理
 
@@ -103,414 +104,59 @@ MinerU 是上海人工智能实验室 OpenDataLab 开源的**AI 原生端到端�
 
 ---
 
-## 二、环境准备与安装部署
+## 二、安装与版本检查
 
-### 2\.1 硬件与系统要求
-
-|解析后端|核心定位|系统支持|纯 CPU 运行|最低硬件要求|推荐硬件配置|
-|---|---|---|---|---|---|
-|pipeline|通用高精度解析（默认）|Linux/Windows/macOS|✅ 支持|CPU 4 核 \+、内存 16GB、存储 20GB SSD|CPU 8 核 \+、内存 32GB、NVIDIA GPU 6GB \+ 显存 / Apple Silicon|
-|vlm 系列|端到端 VLM 高速解析|Linux/Windows|❌ 仅 GPU|NVIDIA GPU 8GB \+ 显存、内存 16GB|NVIDIA RTX 3090/4090 24GB 显存、内存 32GB|
-|http\-client|远程服务调用|全平台|✅ 支持|内存 4GB、网络通畅|无额外硬件要求，依赖远程服务性能|
-
-> 注意事项：
->
-> 1. Windows 系统 Python 仅支持 3\.10\\3\.12（ray 依赖不兼容 3\.13）；Linux/macOS 支持 Python 3\.10\\3\.13
->
-> 2. Linux 推荐 Ubuntu 20\.04/22\.04 LTS，macOS 需 14\.0 及以上版本
->
-> 3. 离线部署需提前下载模型文件，预留至少 20GB 存储空间
->
->
-
-### 2\.2 前置软件环境准备
-
-#### 2\.2\.1 Python 环境配置（必选）
-
-推荐使用 Anaconda/miniconda 创建隔离虚拟环境，避免依赖冲突：
+以下按 [MinerU 4.5.6 发布包](https://pypi.org/project/mineru/4.5.6/) 的命令入口、API 路由与依赖声明整理，Python 需要 `>=3.11,<3.15`。用一份无敏感内容、页数已知的 PDF 做检查。首次解析可能下载模型，处理内部资料前确认解析服务的地址与数据去向。
 
 ```bash
-# 1. 创建并激活虚拟环境（推荐Python 3.10，兼容性最佳）
-conda create -n mineru python=3.10 -y
-conda activate mineru
-
-# 2. 升级pip并安装uv包管理器（大幅提升安装速度）
-pip install --upgrade pip -i https://mirrors.aliyun.com/pypi/simple
-pip install uv -i https://mirrors.aliyun.com/pypi/simple
+uv venv .mineru --python 3.12
+# Linux 和 macOS，Windows PowerShell 用 .\.mineru\Scripts\Activate.ps1
+source .mineru/bin/activate
+uv pip install "mineru==4.5.6"
+mineru-kit parse --help
+mineru parse --help
 ```
 
-#### 2\.2\.2 系统依赖补装（按需）
+## 三、按交付物选入口
 
-- **Linux/WSL2 系统**：解决图形库缺失、中文乱码报错
+### 一次性导出整份 PDF
 
 ```bash
-sudo apt-get update
-sudo apt-get install libgl1-mesa-glx libglib2.0-0 -y
-# 安装中文字体
-sudo apt install fonts-noto-core fonts-noto-cjk -y
-fc-cache -fv
+mineru-kit parse report.pdf -o report.md
+mineru-kit parse report.pdf -f middle_json -o report.json
 ```
 
-- **macOS 系统**：安装 Homebrew 依赖
+检查首尾页、跨页表格、公式和图片引用。需要浏览器复核时，在同一环境安装 `uv pip install "mineru[webui]==4.5.6"`，再运行 `mineru-kit webui`。
+
+### 希望以后还能检索这份资料
 
 ```bash
-brew install libgl1 glib
+mineru server start
+mineru server status --json
+mineru parse report.pdf --pages all -o report.md
+mineru search "交付条件" --json
 ```
 
-#### 2\.2\.3 GPU 加速环境配置（可选，NVIDIA 显卡）
+文档库模式需要 Doclib。先检查可用档位，本地解析服务初始可能未启用。`mineru parse` 默认只请求 PDF 的前 10 页。用第 11 页独有的词测试，能发现只处理了开头的情况。一次性导出与文档库是两个入口，详见[命令说明](https://opendatalab.github.io/MinerU/usage/cli_tools/)。
 
-如需启用 GPU 加速，需提前安装对应版本的 CUDA 与 cuDNN，推荐 CUDA 12\.4/12\.8 \+ cuDNN 8\.9\+，兼容 PyTorch 2\.2\~2\.9，安装完成后通过 `nvidia\-smi` 命令验证。
+### 自托管 HTTP 服务
 
-### 2\.3 三种安装方式
-
-#### 2\.3\.1 一键 pip/uv 安装（推荐，绝大多数用户）
-
-```bash
-# 全功能安装（包含pipeline、WebUI、API所有核心功能，兼容全平台）
-uv pip install -U "mineru[all]" -i https://mirrors.aliyun.com/pypi/simple
-
-# 安装完成后验证版本
-mineru --version
-```
-
-> 国内用户必看：无法访问 HuggingFace 时，执行以下命令切换为国内 ModelScope 镜像源（全局生效）
->
->
-
-```bash
-# Linux/macOS 临时生效
-export MINERU_MODEL_SOURCE=modelscope
-
-# Windows CMD 临时生效
-set MINERU_MODEL_SOURCE=modelscope
-
-# Windows PowerShell 临时生效
-$env:MINERU_MODEL_SOURCE = "modelscope"
-```
-
-#### 2\.3\.2 源码安装（开发者 / 二次开发）
-
-```bash
-# 1. 克隆源码仓库
-git clone https://github.com/opendatalab/MinerU.git
-cd MinerU
-
-# 2. 可编辑模式安装（修改代码实时生效）
-uv pip install -e .[all] -i https://mirrors.aliyun.com/pypi/simple
-```
-
-#### 2\.3\.3 Docker 容器化部署（生产环境 / 快速体验）
-
-##### 单容器快速启动
-
-```bash
-# 1. 拉取官方镜像
-docker pull opendatalab/mineru:latest
-
-# 2. 启动容器（无GPU环境删除--gpus all参数）
-docker run -d \
-  --name mineru \
-  --gpus all \
-  --shm-size 32g \
-  --ipc=host \
-  -p 8000:8000 \
-  -p 7860:7860 \
-  -v ./mineru_data:/app/data \
-  -e MINERU_MODEL_SOURCE=modelscope \
-  opendatalab/mineru:latest
-```
-
-##### Docker Compose 一键部署（推荐生产环境）
-
-```bash
-# 1. 下载官方compose配置文件
-wget https://gcore.jsdelivr.net/gh/opendatalab/MinerU@master/docker/compose.yaml
-
-# 2. 按需启动服务
-# 启动API服务
-docker compose --profile api up -d
-# 启动Gradio WebUI可视化界面
-docker compose --profile gradio up -d
-# 启动多卡负载均衡router服务
-docker compose --profile router up -d
-
-# 3. 验证服务状态
-docker compose ps
-curl http://localhost:8000/health
-```
-
-> 端口说明：8000 为 FastAPI 服务端口，7860 为 Gradio WebUI 端口，30000 为 OpenAI 兼容服务端口。
->
->
-
-### 2\.4 离线部署配置
-
-完全断网环境部署，需提前在有网络的环境下载模型文件，再拷贝到离线服务器：
-
-```bash
-# 1. 有网络环境下载全量模型
-mineru-models-download --source modelscope --model_type all
-
-# 2. 查看模型下载路径，将整个模型目录打包拷贝到离线服务器
-# 3. 离线服务器编辑用户目录下的 mineru.json 配置文件，指定模型路径
-{
-  "models-dir": {
-    "pipeline": "/opt/mineru/models/pipeline",
-    "vlm": "/opt/mineru/models/vlm"
-  },
-  "config_version": "3.0.0"
-}
-
-# 4. 设置环境变量，禁用自动下载
-export MINERU_MODEL_SOURCE=local
-```
-
----
-
-## 三、全场景核心使用教程
-
-### 3\.1 命令行 CLI 使用（最常用）
-
-#### 3\.1\.1 核心基础命令
-
-```bash
-# 1. GPU环境基础解析（自动下载模型，输出Markdown）
-mineru -p 输入文件/目录路径 -o 输出目录路径
-
-# 2. 纯CPU环境解析（指定pipeline后端）
-mineru -p 输入文件/目录路径 -o 输出目录路径 -b pipeline
-
-# 3. DOCX原生解析（3.0+版本支持，无需转PDF）
-mineru -p test.docx -o ./output -b pipeline
-
-# 4. 图片文档解析（支持jpg/png等格式）
-mineru -p scan_image.jpg -o ./output -b pipeline
-```
-
-#### 3\.1\.2 核心参数详解
-
-|参数简写|参数全称|功能说明|适用场景|
-|---|---|---|---|
-|\-p|\-\-path|输入文件 / 目录路径，支持 PDF / 图片 / DOCX|必选，指定解析源|
-|\-o|\-\-output|输出目录路径，自动为每个文件创建子目录|必选，指定结果保存位置|
-|\-b|\-\-backend|解析后端，可选 pipeline/vlm\-transformers/vlm\-sglang\-engine/hybrid\-http\-client|按硬件环境选择，CPU 强制用 pipeline|
-|\-m|\-\-method|解析模式，可选 auto/txt/ocr|auto 自动识别文本 / 扫描件，ocr 强制全页 OCR|
-|\-l|\-\-lang|OCR 语言，默认 ch（中英日繁混合），可选 en/japan/korean 等|非中文文档指定对应语言提升精度|
-|\-\-start|\-\-start\-page\-id|解析起始页码（0 开始计数）|长文档指定解析范围|
-|\-\-end|\-\-end\-page\-id|解析结束页码（0 开始计数）|长文档指定解析范围|
-|\-\-formula|\-\-formula\-enable|是否启用公式识别，默认 true|无公式文档关闭可大幅提速|
-|\-\-table|\-\-table\-enable|是否启用表格识别，默认 true|无表格文档关闭可提速|
-|\-\-simple|\-\-simple\-output|仅输出 Markdown 和内容列表 JSON，关闭可视化文件|批量处理时精简输出|
-
-#### 3\.1\.3 常用场景命令示例
-
-```bash
-# 示例1：批量解析整个目录的PDF，仅输出Markdown，关闭公式识别提速
-mineru -p ./pdf_docs -o ./output -b pipeline --formula false --simple true
-
-# 示例2：解析扫描件PDF，强制OCR模式，指定中文优化模型
-mineru -p scanned.pdf -o ./output -b pipeline -m ocr -l ch_server
-
-# 示例3：解析长文档指定页码（第10页到第50页，0开始计数）
-mineru -p long_book.pdf -o ./output --start 9 --end 49
-
-# 示例4：使用远程VLM服务解析，无需本地GPU
-mineru-openai-server --port 30000  # 先启动OpenAI兼容服务
-mineru -p test.pdf -o ./output -b hybrid-http-client -u http://127.0.0.1:30000
-```
-
-### 3\.2 Gradio WebUI 可视化使用（新手友好）
-
-#### 3\.2\.1 启动命令
-
-```bash
-# 基础启动（本地访问，默认端口7860）
-mineru-gradio
-
-# 全网络可访问，指定端口，启用sglang加速
-mineru-gradio --server-name 0.0.0.0 --server-port 7860 --enable-sglang-engine true
-```
-
-#### 3\.2\.2 使用步骤
-
-1. 启动成功后，浏览器访问 `http://127\.0\.0\.1:7860`
-
-2. 上传需要解析的文档（PDF / 图片 / DOCX）
-
-3. 选择解析后端、语言、是否启用公式 / 表格识别等参数
-
-4. 点击「开始解析」，等待处理完成
-
-5. 在线预览 Markdown 结果，一键下载解析后的压缩包
-
-### 3\.3 FastAPI 服务部署（开发者 / 生产集成）
-
-#### 3\.3\.1 启动 API 服务
-
-```bash
-# 基础启动（默认端口8000）
-mineru-api
-
-# 全网络访问，指定端口，配置CORS
-mineru-api --host 0.0.0.0 --port 8000 --cors-allow-origins "*"
-```
-
-#### 3\.3\.2 核心接口调用示例
-
-启动成功后，浏览器访问 `http://127\.0\.0\.1:8000/docs` 查看完整 OpenAPI 接口文档。
-
-##### 同步解析接口（适合小文件）
+先用 `mineru-api --help` 核实监听参数，把服务限定在本机或受控网络。下面只查询能力和接口清单，用实际监听地址替换示例地址。
 
 ```python
 import requests
 
-url = "http://127.0.0.1:8000/file_parse"
-params = {
-    "backend": "pipeline",
-    "lang": "ch",
-    "method": "auto",
-    "formula_enable": True,
-    "table_enable": True
-}
-files = {"file": open("test.pdf", "rb")}
-
-response = requests.post(url, params=params, files=files)
-result = response.json()
-print(result["markdown"])  # 解析后的Markdown内容
-print(result["content_list"])  # 结构化内容列表
+base = "http://127.0.0.1:8000"
+response = requests.get(base + "/openapi.json", timeout=10)
+response.raise_for_status()
+paths = response.json()["paths"]
+assert "post" in paths["/v1/tasks"]
+print(sorted(paths))
 ```
 
-##### 异步任务接口（适合大文件 / 批量处理）
-
-```python
-import requests
-import time
-
-# 1. 提交任务
-submit_url = "http://127.0.0.1:8000/tasks"
-files = {"file": open("long_book.pdf", "rb")}
-data = {"backend": "pipeline", "priority": 10}
-response = requests.post(submit_url, files=files, data=data)
-task_id = response.json()["task_id"]
-
-# 2. 轮询任务状态
-while True:
-    status_url = f"http://127.0.0.1:8000/tasks/{task_id}"
-    status = requests.get(status_url).json()
-    if status["status"] == "completed":
-        break
-    print(f"任务状态：{status['status']}，进度：{status['progress']}%")
-    time.sleep(2)
-
-# 3. 获取解析结果
-result_url = f"http://127.0.0.1:8000/tasks/{task_id}/data"
-result = requests.get(result_url).json()
-print(result["markdown"])
-```
-
-### 3\.4 Python SDK 二次开发
-
-#### 3\.4\.1 基础同步调用示例
-
-```python
-import os
-from pathlib import Path
-import mineru
-
-# 国内用户设置模型源
-os.environ["MINERU_MODEL_SOURCE"] = "modelscope"
-
-def parse_document(file_path: str, output_dir: str = "./output"):
-    """
-    解析单文档，返回Markdown内容
-    """
-    # 读取文件
-    file_bytes = Path(file_path).read_bytes()
-    file_name = Path(file_path).stem
-
-    # 调用解析API
-    result = mineru.do_parse(
-        output_dir=output_dir,
-        pdf_file_names=[file_name],
-        pdf_bytes_list=[file_bytes],
-        p_lang_list=["ch"],
-        backend="pipeline",
-        parse_method="auto",
-        formula_enable=True,
-        table_enable=True
-    )
-
-    # 读取生成的Markdown文件
-    md_path = Path(output_dir) / f"{file_name}.md"
-    if md_path.exists():
-        return md_path.read_text(encoding="utf-8")
-    return None
-
-# 使用示例
-if __name__ == "__main__":
-    md_content = parse_document("test.pdf")
-    print(md_content)
-```
-
-#### 3\.4\.2 异步批量处理示例
-
-```python
-import asyncio
-import os
-from pathlib import Path
-import mineru
-
-os.environ["MINERU_MODEL_SOURCE"] = "modelscope"
-
-async def batch_parse_docs(file_dir: str, output_dir: str = "./batch_output"):
-    """批量解析目录下所有PDF文件"""
-    file_paths = list(Path(file_dir).glob("*.pdf"))
-    tasks = []
-
-    for file_path in file_paths:
-        file_bytes = file_path.read_bytes()
-        file_name = file_path.stem
-        # 创建异步任务
-        task = mineru.aio_do_parse(
-            output_dir=str(Path(output_dir) / file_name),
-            pdf_file_names=[file_name],
-            pdf_bytes_list=[file_bytes],
-            p_lang_list=["ch"]
-        )
-        tasks.append(task)
-
-    # 并发执行所有任务
-    await asyncio.gather(*tasks)
-    print(f"批量解析完成，共处理{len(file_paths)}个文件")
-
-# 运行
-if __name__ == "__main__":
-    asyncio.run(batch_parse_docs("./pdf_docs"))
-```
-
-### 3\.5 输出结果说明
-
-#### 3\.5\.1 输出目录结构
-
-```Plain Text
-output/
- ├── 文件名/
- │ ├── images/                # 文档中提取的所有图片/图表
- │ ├── 文件名.md              # 核心输出：结构化Markdown文件
- │ ├── 文件名_content_list.json  # 段落级结构化内容JSON
- │ ├── 文件名_middle.json     # 完整中间结果JSON（全量信息）
- │ ├── 文件名_layout.pdf      # 版面检测可视化结果（simple=false时输出）
- │ ├── 文件名_spans.pdf       # 文本块可视化结果（simple=false时输出）
- │ └── 文件名_origin.pdf      # 原始文件备份（simple=false时输出）
-```
-
-#### 3\.5\.2 核心输出格式说明
-
-1. **Markdown 文件**：高保真还原文档结构，标题分级、段落、列表、表格（HTML 格式）、公式（LaTeX 格式）、图片（本地路径引用）完整保留，可直接用于 RAG 知识库、Obsidian 等场景。
-
-2. **content\_list\.json**：按阅读顺序排序的段落级结构化数据，包含文本类型、坐标、内容、图片路径等，适合二次开发与内容提取。
-
-3. **middle\.json**：全量中间结果，包含版面分析、OCR、公式识别、表格识别的所有原始数据，适合深度定制化开发。
+1. 向 `POST /v1/tasks` 提交 JSON 文件清单，保存任务 ID。按响应对需要上传的文件使用服务生成的短期地址，避免记录完整签名 URL。
+2. 轮询 `GET /v1/tasks/{task_id}`，设置截止时间，逐文件处理失败。完成后按每个文件返回的 `result_url` 下载产物，检查内容与原文件的对应关系。
+3. 旧版 `/file_parse` 示例与这个服务的任务协议不同。遇到 404 先对照路由、请求体与返回结构，直接改路径不足以完成迁移。这里只核对协议，未实测模型解析质量。
 
 ### 3\.6 RAG 场景最佳实践
 
@@ -529,6 +175,8 @@ output/
 ---
 
 ## 四、底层原理与端到端处理流程
+
+> 以下两节保留早期 Pipeline、VLM 的设计与训练笔记。模型结构和性能数字缺少同环境复测，不能作为 4.5.6 的默认实现或验收指标。
 
 ### 4\.1 核心双引擎协同架构
 
@@ -702,7 +350,7 @@ MinerU 的 VLM 引擎以通义千问开源的 Qwen2\-VL 多模态大模型为核
 
 1. **数据筛选与多样性保障**：基于布局复杂度、文档类型、语言分布做分层抽样，保证训练数据覆盖全场景，避免类型偏置；
 
-2. **自动化标注流水线**：先用 MinerU Pipeline 引擎做初始标注，再用专家模型做交叉校验与自动修正，最终通过规则校验过滤低质量数据，保证标注准确率 \&gt; 98%；
+2. **自动化标注流水线**：先用 MinerU Pipeline 引擎做初始标注，再用专家模型做交叉校验与自动修正，最终通过规则校验过滤低质量数据，抽样复核标注准确率；
 
 3. **IMIC 难样本挖掘机制**：通过多次推理结果的一致性识别模型薄弱点，优先人工精标后回流到微调数据集，形成闭环迭代；
 
@@ -791,73 +439,6 @@ trainer.train()
 
 ---
 
-## 六、常见问题与报错排查
+## 六、排查结果缺页或不可检索
 
-### 6\.1 安装相关问题
-
-1. **报错：ImportError: \[libGL\.so\]\(libGL\.so\)\.1: cannot open shared object file**
-解决方案：Linux/WSL2 系统安装缺失的图形库
-
-    ```bash
-    sudo apt-get update && sudo apt-get install libgl1-mesa-glx libglib2.0-0 -y
-    ```
-
-2. **安装后 mineru 命令找不到**
-解决方案：确认已激活 conda 虚拟环境，重新执行安装命令，或使用 `python -m mineru` 替代直接调用。
-
-3. **依赖冲突安装失败**
-解决方案：使用 conda 新建干净的虚拟环境，严格使用 Python 3\.10 版本，通过 uv 安装避免依赖冲突。
-
-### 6\.2 运行相关问题
-
-1. **模型下载失败 / 速度慢**
-解决方案：切换国内 ModelScope 镜像源
-
-    ```bash
-    export MINERU_MODEL_SOURCE=modelscope
-    ```
-
-2. **GPU 显存不足 / OOM 报错**
-解决方案：切换到 pipeline 后端 CPU 模式运行；降低批处理大小 `export MINERU_BATCH_SIZE=1`；关闭公式 / 表格识别；长文档拆分页码分段解析。
-
-3. **解析结果中文乱码 / 文字缺失**
-解决方案：Linux 系统安装中文字体
-
-    ```bash
-    sudo apt install fonts-noto-cjk -y
-    fc-cache -fv
-    ```
-
-4. **扫描件 PDF 解析内容为空**
-解决方案：强制指定 OCR 模式解析
-
-    ```bash
-    mineru -p scanned.pdf -o ./output -b pipeline -m ocr
-    ```
-
-5. **公式渲染异常 / 识别错误**
-解决方案：更新模型到最新版本，使用 VLM 后端提升公式识别精度，手动修改配置文件自定义 LaTeX 公式标识符。
-
----
-
-## 核心知识点速览
-
-- MinerU 是开源 AI 原生文档解析引擎，核心采用**Pipeline\+VLM 双引擎架构**，兼顾精度、可控性与硬件适配，中文场景优化领先。
-
-- Pipeline 引擎是默认核心，支持纯 CPU 运行，采用多专项模型拆分优化，公式 LaTeX 还原准确率达 87\.4%，表格结构化准确率 85\.6%。
-
-- VLM 引擎基于 Qwen2\-VL 开源基座定制化改造，采用三阶段渐进式微调方案，端到端解析速度较 Pipeline 引擎提升 3 倍以上，仅支持 GPU 运行。
-
-- 安装推荐使用 uv pip 一键安装，国内用户需切换**ModelScope 镜像源**解决模型下载慢的问题，生产环境优先选择 Docker 容器化部署。
-
-- 核心使用方式分为 CLI 命令行、Gradio WebUI、FastAPI 服务、Python SDK 四种，覆盖个人使用到企业级高并发集成全场景。
-
-- Pipeline 引擎端到端处理分为 6 个核心阶段，核心是**版面分析搭建结构骨架 \+ 并行专项解析保障精度 \+ 跨页聚合还原语义逻辑**。
-
-- 微调采用渐进式训练策略，从模态对齐到专项预训练，再到难样本精细化微调，最终通过 GRPO 强化学习优化输出质量。
-
-- 所有核心模型与处理流程均支持**全链路私有化部署**，数据完全不出域，满足敏感文档处理的合规要求。
-
-- 无公式的办公文档解析，关闭公式识别可大幅提升处理速度；扫描件文档需强制指定 OCR 模式保障解析效果。
-
-- 同类型工具选型中，纯文本快速提取选 PyMuPDF，企业级多格式 ETL 选 Unstructured，无私有化需求的轻量场景选 LlamaParse。
+先检查命令所在虚拟环境和版本，再比较源文件页数、请求页范围和输出中的页号。若单页扫描件为空，分别检查原图、旋转与文字识别结果。最后追踪同一页进入分块、索引和检索后的内容，避免把解析失败误判成召回失败。

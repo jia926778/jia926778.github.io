@@ -1,18 +1,34 @@
 ---
 title: Hexo+GitHub Pages一站式教程
 date: 2026-03-13 18:30:00
-tags: [Hexo, 博客搭建]
-categories: 工具与基础
+tags: [Hexo, Git, 部署]
+categories: 工程实践
+description: 用 Hexo 写作和本地预览，分别配置 GitHub Pages 与 Cloudflare Pages。
 toc: true
 ---
 
 # Hexo+GitHub Pages一站式教程
 
-> 本手册整合了完整的零基础搭建教程，以及部署、文章、主题阶段的所有常见问题排查方案，覆盖你遇到的所有问题，一站式解决，无需再翻找零散教程。
->
->
+## 本站使用的发布流程
 
----
+这个站点用 Hexo 8 和 NexT。源码保存在 `main`，构建结果在 `public/`。GitHub Pages 与 Cloudflare Pages 各自构建，任一方成功都不能证明另一方已经更新。
+
+1. 第一次在本地维护时克隆源码，安装锁文件中的依赖。新建文章用 `npx hexo new post "文章名"`，补齐 `title`、`date`、`description`、一个 `categories` 和一到三个 `tags`。日期按上海时区填写，未到发布时间的文章不会生成。分类使用 AI、Python、Java 或工程实践。
+2. 在项目根目录执行下面的命令。观察构建日志中有无插件加载错误，打开终端给出的本地地址检查首页摘要、正文、分类、搜索结果和移动端排版。
+
+```bash
+npm ci
+npm run clean
+npm run build
+npm run server -- --ip 127.0.0.1
+```
+
+3. 只提交源码与配置，推送个人分支，检查变更后合并到 `main`。在 GitHub 的 Settings → Pages 中选 GitHub Actions。本站的 [Pages 工作流](https://github.com/jia926778/jia926778.github.io/tree/main/.github/workflows) 生成并上传 `public/`。Cloudflare Pages 连接同一仓库，生产分支选 `main`，构建命令用 `npm run build`，输出目录填 `public`。
+4. 在 [GitHub Pages](https://jia926778.github.io/) 和 [Cloudflare Pages](https://jia926778-github-io.pages.dev/) 分别打开新文章和 `/search.json`，确认两边均可检索，链接在当前域名内跳转。
+
+参考 [Hexo 官方部署教程](https://hexo.io/docs/github-pages.html)、[文章元数据](https://hexo.io/zh-cn/docs/front-matter)和 [Cloudflare 的 Hexo 指南](https://developers.cloudflare.com/pages/framework-guides/deploy-a-hexo-site/)。
+
+> 下文保留从零建站和 Git 插件发布的独立方案。所有 `hexo d` 示例仅用于单独的产物分支。本站维护到本地预览后，按上面第 3 步走 CI，切勿把静态产物推到源码分支。
 
 ## 第一部分：完整零基础搭建教程
 
@@ -212,7 +228,7 @@ ssh -T git@github.com
 执行后会提示是否继续连接，输入 `yes` 回车。
 如果终端出现 `Hi 你的用户名! You've successfully authenticated`，说明 SSH 配置成功，可正常免密部署。
 
-### 四、Hexo 部署配置与线上发布
+### 四、可选方案 · 用 Git 插件发布到独立分支
 
 完成仓库和 SSH 配置后，只需修改 Hexo 核心配置，执行部署命令，即可将本地博客推送到 GitHub Pages，实现线上访问。
 
@@ -272,8 +288,8 @@ deploy:
   type: git
   # 替换为你的GitHub仓库SSH地址（在仓库页面→Code→SSH里复制）
   repo: git@github.com:zhangsan/zhangsan.github.io.git
-  # 分支名，GitHub默认主分支是main，老仓库可能是master，按实际填写
-  branch: main
+  # 仅用于独立产物分支，Pages 来源需选择相应分支及其根目录
+  branch: gh-pages
 ```
 
 > 小提示：仓库 SSH 地址获取方式：打开你创建的仓库 → 点击绿色的 `Code` 按钮 → 切换到 `SSH` 选项卡 → 复制地址即可。
@@ -347,8 +363,8 @@ hexo new "我的第一篇博客文章"
 ---
 title: 我的第一篇博客文章  # 文章标题，必填
 date: 2024-05-20 14:30:00  # 文章发布时间，自动生成
-tags: [Hexo, 博客搭建]      # 文章标签，可选
-categories: 技术教程        # 文章分类，可选
+tags: [Hexo, Git]      # 文章标签，可选
+categories: 工程实践        # 文章分类，可选
 ---
 
 这里是文章正文，用Markdown语法编写，支持标题、列表、图片、代码块等所有Markdown格式。
@@ -529,7 +545,7 @@ root: /
 
 - 地址不完整：`url: jia926778.github.io`（缺少 https://）
 
-- 结尾多余斜杠：`url: https://jia926778.github.io/`（路径拼接出错）
+- 误把域名末尾的斜杠当成 404 根因。应核对 `root`、生成的资源路径与部署目录
 
 - 根仓库错误配置 root：`root: /jia926778.github.io/`
 
@@ -564,7 +580,7 @@ Hexo 读取文章标题的优先级是：**Front-matter 中的 ** **`title`** **
     title: 大模型微调与RAG技术问答
     date: 2026-04-13 10:00:00
     tags: [大模型, RAG, 微调]
-    categories: 技术教程
+    categories: AI
     ---
     ```
 
