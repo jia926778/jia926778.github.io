@@ -60,7 +60,15 @@ prismjs:
 index_generator:
   path: ''
   per_page: 10
-  order_by: -date
+  # 时间相同的文章按源文件名排序，双端构建时分页顺序一致。
+  order_by: -date source
+
+archive_generator:
+  order_by: -date source
+category_generator:
+  order_by: -date source
+tag_generator:
+  order_by: -date source
 
 # Category & Tag
 default_category: uncategorized

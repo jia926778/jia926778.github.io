@@ -2,11 +2,14 @@
 
 // 构建端和浏览器共用相同的切片规则。保留标点，避免命令、版本号和代码被分词器拆散。
 const SearchIndex = (() => {
-  function bucket(key) {
+  function hashKey(key) {
     let hash = 0;
-    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) & 255;
+    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) & 1023;
     return hash;
   }
+
+  const bucket = key => hashKey(key) & 255;
+  const previewBucket = key => hashKey(key);
 
   // 首、中、尾三个片段只用来排除不可能的文章，长词、乱序和跨行均须回正文核对。
   function keys(word) {
@@ -62,7 +65,14 @@ const SearchIndex = (() => {
     if (rank || score(tags)) return { post, matches, tags, rank };
   }
 
-  return { bucket, keys, candidates, match };
+  // 只在文档摘要和完整关键词均吻合时提前给出可点击的首段。
+  function firstHit(preview, key, word, firstId) {
+    const hit = preview?.hits[key];
+    if (!hit || hit[0] !== firstId || !hit[2].toLowerCase().includes(word)) return;
+    return { post: preview.docs[firstId], matches: [{ id: hit[1], text: hit[2] }] };
+  }
+
+  return { bucket, previewBucket, keys, candidates, match, firstHit };
 })();
 
 if (typeof document === 'undefined') {
@@ -142,7 +152,14 @@ if (typeof document === 'undefined') {
     status.textContent = '正在搜索…';
     container.replaceChildren(status, list, more);
     const pattern = patternFor(words);
-    let ids, cursor = 0;
+    let ids, cursor = 0, previewItem;
+
+    // 与倒排分片并发请求。预览网络失败、晚到或未命中时，完整检索继续进行。
+    const word = words[0];
+    const middle = Math.max(0, Math.floor((word.length - 3) / 2));
+    const key = word.slice(middle, middle + 3);
+    const preview = words.length === 1
+      ? read('first/' + SearchIndex.previewBucket(key), signal).catch(() => null) : null;
 
     function failed() {
       if (signal.aborted) return;
@@ -171,7 +188,15 @@ if (typeof document === 'undefined') {
           }
         }
         results.sort((a, b) => b.rank - a.rank);
-        for (const result of results) appendResult(list, result, query, words, pattern);
+        for (const result of results) {
+          if (previewItem && result.post.url === previewItem.post.url) {
+            // 保持首条链接的键盘焦点，补齐同一篇文章的其余命中段落。
+            const fragment = document.createDocumentFragment();
+            appendResult(fragment, result, query, words, pattern);
+            list.firstElementChild.append(...Array.from(fragment.firstElementChild.children).slice(2));
+            previewItem = null;
+          } else appendResult(list, result, query, words, pattern);
+        }
         more.hidden = cursor === ids.length;
         const count = list.childElementCount;
         status.textContent = !more.hidden ? '已显示 ' + count + ' 篇文章'
@@ -184,6 +209,17 @@ if (typeof document === 'undefined') {
     try {
       ids = await SearchIndex.candidates(words, n => read(String(n), signal));
       if (signal.aborted) return;
+      if (preview && ids.length) {
+        preview.then(data => {
+          if (signal.aborted || cursor || list.childElementCount || !more.hidden) return;
+          previewItem = SearchIndex.firstHit(data, key, word, ids[0]);
+          if (previewItem) {
+            appendResult(list, previewItem, query, words, pattern);
+            status.textContent = '已定位首条匹配，正在核对其余结果…';
+            if (pendingEnter) list.querySelector('a').click();
+          }
+        });
+      }
       more.onclick = showMore;
       await showMore();
     } catch { failed(); }
