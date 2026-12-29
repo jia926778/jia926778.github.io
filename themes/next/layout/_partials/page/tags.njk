@@ -2,6 +2,7 @@
   <div class="tag-cloud-title">
     {{ _p('counter.tag_cloud', site.tags.length) }}
   </div>
+  <div class="tag-cloud-guide">数字表示文章篇数，颜色按篇数从少到多分为青、蓝、紫、橙四档。</div>
   <div class="tag-cloud-tags">
     {{ tagcloud({
       min_font: theme.tagcloud.min,
@@ -9,7 +10,10 @@
       amount  : theme.tagcloud.amount,
       orderby : theme.tagcloud.orderby,
       order   : theme.tagcloud.order,
-      class   : 'tag-cloud'
+      class   : 'tag-cloud',
+      level   : 3,
+      show_count: true,
+      count_class: 'tag-count'
       })
     }}
   </div>
