@@ -1,6 +1,7 @@
 ---
 title: DSH 远程协作 · 我想用手机管两台 Mac，还想让 Windows 替我跑测试
-date: 2026-12-29 13:44:00
+date: 2026-11-20 09:27:01
+updated: 2026-12-29 13:44:00
 permalink: dsh/remote/
 tags: [DSH, 部署]
 categories: AI
@@ -8,7 +9,7 @@ description: 把配对、Relay、SSH 和远程任务分开测试，确认命令�
 toc: true
 ---
 
-*2026-12-29 · DSH 0.4.0-rc.1 · Web 配对、DSH Go 与多机协作*
+*2026-12-29 复核 · DSH 0.4.0-rc.1 · Web 配对、DSH Go 与多机协作*
 
 我把设备摆在一起想了一遍。MacBook Air 上改代码，Mac mini 跑着一个长任务，Windows 上有一组必须在 Windows 才能复现的测试。出门时我想在手机上看进度。坐回桌前，我又想直接让 MacBook 把测试派给 Windows。
 

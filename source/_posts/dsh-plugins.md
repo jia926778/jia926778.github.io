@@ -1,6 +1,7 @@
 ---
 title: 我会给 DSH 装哪些插件？从 71 个候选到 16 个选择
-date: 2026-12-29 13:46:00
+date: 2026-12-16 17:10:57
+updated: 2026-12-29 13:46:00
 permalink: dsh/plugins/
 tags: [DSH, Agent]
 categories: AI
@@ -8,7 +9,7 @@ description: 按终端、文件、检索和多机协作选插件，先看原生�
 toc: true
 ---
 
-*2026-12-29 · DeepSeek Harness 0.4.0-rc.1 · npm 安装的 Web 版为主*
+*2026-12-29 复核 · DeepSeek Harness 0.4.0-rc.1 · npm 安装的 Web 版为主*
 
 假设今天要整理三份订单，交一张 Excel。起初我会想到文件管理、表格导出、长期记忆三个插件。把工作拆开看，原件在工作区里，Python 能做合并，订单号也不该记进长期偏好。**这次我一个都不装。** 直到同事提出“改这格之前我得先看到原值，还要能放弃这次修改”，才有理由试[表格编辑器](/dsh/files/#univer)。
 

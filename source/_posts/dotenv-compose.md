@@ -1,12 +1,15 @@
 ---
 title: 改了 .env 为什么不生效？从 Python 一直查到 Docker Compose
-date: 2026-12-29 16:08:00
+date: 2026-12-14
+updated: 2026-12-29 16:08:00
 permalink: python/dotenv-compose/
 categories: Python
 tags: [环境管理, Docker, 后端]
 description: 用同一个测试变量逐层核对文件、进程、Compose 插值和服务配置，避免把密钥打印进日志。
 toc: true
 ---
+
+*原会话在 2026 年 10 月 19 日之前，存档只保留了标题。这里按收录该标题的文档日期归档，操作与版本以更新日的实测为准。*
 
 在终端里改了一个值，Python 读到的还是旧值。放进 Compose 项目后，配置里能搜到这个值，服务里却找不到原变量。我用一个叫 `DEMO_MODE` 的无害变量把这两个问题拆开。
 

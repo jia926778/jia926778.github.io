@@ -1,0 +1,7 @@
+- id: agent-default-model
+  config:
+    provider: box-local
+    model: replay
+- insert:
+    - id: box-replay
+      name: ./replay.mjs

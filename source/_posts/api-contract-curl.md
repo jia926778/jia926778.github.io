@@ -1,6 +1,7 @@
 ---
 title: 接口能连通，为什么还返回 422？用 curl 和 FastAPI 验一次 AI 工具参数
-date: 2026-12-29 15:41:00
+date: 2026-10-19
+updated: 2026-12-29 15:41:00
 permalink: python/api-contract-curl/
 categories: Python
 tags: [FastAPI, 后端, CLI]

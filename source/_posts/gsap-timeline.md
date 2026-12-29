@@ -1,6 +1,7 @@
 ---
 title: GSAP 动画快了一拍，怎样停在第 2 秒检查？
-date: 2026-12-29 16:06:00
+date: 2026-10-19
+updated: 2026-12-29 16:06:00
 permalink: tools/gsap-timeline/
 categories: 工程实践
 tags: [CLI]

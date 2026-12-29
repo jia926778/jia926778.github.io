@@ -1,6 +1,7 @@
 ---
 title: DSH 一次只能传一个文件？我用三份 CSV 验一张 Excel
-date: 2026-12-29 13:43:00
+date: 2026-12-23 10:42:01
+updated: 2026-12-29 13:43:00
 permalink: dsh/files/
 tags: [DSH, 数据分析]
 categories: AI
@@ -8,7 +9,7 @@ description: 用三份 CSV和独立脚本核对工作簿，检查公式、筛选
 toc: true
 ---
 
-*2026-12-29 · DeepSeek Harness 0.4.0-rc.1 · Web 工作区、Office 和导出验收*
+*2026-12-29 复核 · DeepSeek Harness 0.4.0-rc.1 · Web 工作区、Office 和导出验收*
 
 我想做的事很普通。给 Agent 一个目录，让它逐个测试，把通过和失败的结果都写进 Excel。看到聊天框旁边的附件按钮时，我第一个念头是去找批量上传插件。
 

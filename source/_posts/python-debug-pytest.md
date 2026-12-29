@@ -1,6 +1,7 @@
 ---
 title: VS Code 里 Python 能运行，为什么 F5 和 pytest 读不到同一个文件？
-date: 2026-12-29 15:42:00
+date: 2026-10-19
+updated: 2026-12-29 15:42:00
 permalink: python/debug-pytest/
 categories: Python
 tags: [VS Code, 环境管理, CLI]

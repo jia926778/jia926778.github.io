@@ -1,6 +1,7 @@
 ---
 title: macOS 鼠须管配置没生效？先用临时目录验证 Rime 补丁
-date: 2026-12-29 15:40:00
+date: 2026-10-19
+updated: 2026-12-29 15:40:00
 permalink: tools/squirrel-rime-check/
 categories: 工程实践
 tags: [环境管理]

@@ -1,6 +1,7 @@
 ---
 title: 豆包 CLI 导出后，怎样确认拿到了对话正文？
-date: 2026-12-29 16:12:00
+date: 2026-12-14
+updated: 2026-12-29 16:12:00
 permalink: ai/doubao-history-check/
 categories: AI
 tags: [CLI, 知识管理, AI编程]

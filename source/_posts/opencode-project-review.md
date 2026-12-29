@@ -1,6 +1,7 @@
 ---
 title: OpenCode 先评审再改代码，我怎样检查 Plan 真的不能直接改文件
-date: 2026-12-29 15:43:00
+date: 2026-10-19
+updated: 2026-12-29 15:43:00
 permalink: ai/opencode-project-review/
 categories: AI
 tags: [AI编程, CLI, Git]

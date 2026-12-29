@@ -1,6 +1,7 @@
 ---
 title: DSH 升级后，Web 没起来，工作区却已经变了
-date: 2026-12-29 13:40:00
+date: 2026-12-28 08:53:32
+updated: 2026-12-29 13:40:00
 permalink: dsh/upgrade/
 tags: [DSH, 部署]
 categories: AI
@@ -8,7 +9,7 @@ description: 复现一次 Web 启动失败，找出迁移发生的时刻，安�
 toc: true
 ---
 
-*2026-12-29 · 从 0.3.0-rc.5 到 0.4.0-rc.1 · npm CLI / Web*
+*2026-12-29 复核 · 从 0.3.0-rc.5 到 0.4.0-rc.1 · npm CLI / Web*
 
 我原来给自己留的退路很简单。新版本起不来，就把旧版本装回去。
 
