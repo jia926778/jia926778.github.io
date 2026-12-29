@@ -36,18 +36,24 @@ pip install "markitdown[all]"
 | 目标格式                      | 安装命令                               |
 | ------------------------- | ---------------------------------- |
 | PDF 文件                    | `pip install "markitdown[pdf]"`    |
-| Office 文档（Word/PPT/Excel） | `pip install "markitdown[office]"` |
-| 图片 OCR（提取图片内文字）           | `pip install "markitdown[ocr]"`    |
-| 音频 / 视频（语音转文字）            | `pip install "markitdown[audio]"`  |
+| Office 文档（Word/PPT/Excel） | `pip install "markitdown[docx,pptx,xlsx]"` |
+| 图片 OCR（提取图片内文字）           | 单独验证 OCR 引擎，示例见下文    |
+| 音频 / 视频（语音转文字）            | `pip install "markitdown[audio-transcription]"`  |
 | 网页 / URL 链接               | 核心自带，无需额外安装                        |
+
+我在 Python 3.12 下核对了 MarkItDown 0.1.10 的已发布元数据。此前用的 `office`、`ocr` 和 `audio` 均未列为该版的可选依赖。安装器可能只给出警告，最后仍装好了主包。可以这样检查实际环境。
+
+```bash
+python -c "from importlib.metadata import metadata; print(metadata('markitdown').get_all('Provides-Extra'))"
+```
 
 ### 1.2 核心支持格式
 
 * 文档类：PDF、DOCX、PPTX、XLSX、CSV、TXT、MD、HTML
 
-* 媒体类：PNG/JPG 等图片（OCR）、MP3/WAV 等音频（Whisper 转写）
+* 媒体类：图片元数据、可选图像描述与语音转写。需要逐字识别图片时，应单独验证 OCR 和语言支持。
 
-* 网络类：网页 URL、YouTube 链接、GitHub 仓库链接
+* 网络类：可访问的网页 URL，以及安装对应扩展后的字幕提取。转换 GitHub 网页不会遍历整个代码仓库
 
 * 其他：ZIP 压缩包、JSON、XML 等
 
@@ -74,11 +80,9 @@ result = md.convert(file_path)
 print("转换后的Markdown内容：")
 print(result.text_content)  # 核心：转换后的完整Markdown文本
 
-# 辅助属性
-print("n文件格式：", result.file_format)  # 识别到的文件格式
-print("转换耗时：", result.duration_ms, "ms")  # 转换耗时
-print("页面数量：", result.page_count)  # 多页文档页数（PDF/PPT等）
 ```
+
+我检查的 DOCX 返回对象有 `text_content`，没有 `file_format`、`duration_ms` 和 `page_count`。耗时可以在转换前后调用 `time.perf_counter()` 计算，PDF 页数用专门的读取器核对。
 
 #### 示例 2：网页 URL 转换
 
@@ -96,50 +100,85 @@ print(result.text_content)
 
 #### 示例 3：图片 OCR 文字提取
 
-需先安装 OCR 依赖 `pip install "markitdown[ocr]"`：
+先做一次无网络识别实验。这个例子生成一张带字的图片和一份只有图像的 PDF，再用本地模型识别图片。请在新的练习目录运行。
 
+```bash
+uv venv --python 3.12
+uv pip install --python .venv/bin/python "markitdown[pdf]==0.1.10" rapidocr==3.10.1 onnxruntime==1.32.0 pillow==13.0.0 pypdf==7.4.2
 ```
+
+保存为 `scan.py`，用 `.venv/bin/python scan.py` 运行。
+
+```python
+from PIL import Image, ImageDraw, ImageFont
+from rapidocr import RapidOCR
+
+page = Image.new("RGB", (920, 180), "white")
+font = ImageFont.load_default(size=76)
+ImageDraw.Draw(page).text((32, 32), "SAMPLE 2026", font=font, fill="black")
+page.save("sample.png")
+page.save("scan.pdf", resolution=150)
+result = RapidOCR()("sample.png")
+print(result.txts)
+
 from markitdown import MarkItDown
+from pypdf import PdfReader
 
-md = MarkItDown(ocr_languages="chi_sim,eng")  # 开启中文+英文识别
-
-result = md.convert("./data/发票截图.png")
-
-print(result.text_content)
+print(len(PdfReader("scan.pdf").pages))
+print(repr(MarkItDown().convert("scan.pdf").text_content))
 ```
+
+我的结果是 `('SAMPLE 2026',)`、1 和空字符串。PDF 能打开，页面也存在，但缺少文本层。这里识别的是原始 PNG。只有扫描 PDF 时要先逐页渲染，再保留页码和识别结果。这个英文样例不能证明中文票据、旋转页面或复杂表格的效果。参考 [RapidOCR 实现](https://github.com/RapidAI/RapidOCR)。
 
 #### 示例 4：音频语音转文字
 
-需先安装音频依赖 `pip install "markitdown[audio]"`，基于 OpenAI Whisper 实现：
+对于允许送到外部服务的样例，先检查音频解码依赖与处理范围，再安装 `python -m pip install "markitdown[audio-transcription]==0.1.10"`。我核对的 0.1.10 版[音频实现](https://github.com/microsoft/markitdown/blob/main/packages/markitdown/src/markitdown/converters/_transcribe_audio.py)使用了 `recognize_google`，不能假定只在本机运行。下面仅演示接口，本次未向语音服务发送音频。
 
-```
+```python
 from markitdown import MarkItDown
 
-md = MarkItDown(whisper_model="base")  # 可调整模型大小
-
-result = md.convert("./data/会议录音.mp3")
-
-print(result.text_content)
+print(MarkItDown().convert("public-sample.wav").text_content)
 ```
 
 ### 1.4 进阶用法
 
 #### 自定义初始化参数，优化转换效果
 
-```
+不要根据构造函数接受任意关键字就推断某个功能已经打开。先用上面的纯图片页做反例。文件大小限制应在自己的读取入口检查。需要离线转写时，先单独验证本地引擎，再把转写文本纳入转换流程。
+
+#### Word 页眉和 Excel 公式能保留吗
+
+在新的测试目录准备 Python 3.12 环境，执行 `python -m pip install "markitdown[docx,xlsx]==0.1.10" python-docx==1.2.0 openpyxl==3.1.5`。下面的程序会在当前目录创建两个同名样例文件，请勿覆盖已有数据。
+
+```python
+from docx import Document
+from openpyxl import Workbook, load_workbook
 from markitdown import MarkItDown
 
-md = MarkItDown(
-    pdf_ocr=True,  # 开启PDF图片OCR，解决扫描件PDF内容缺失
-    ocr_languages="chi_sim,eng",  # OCR识别语言（中文+英文）
-    whisper_model="small",  # 音频转写模型，越大精度越高
-    max_file_size_mb=200,  # 放宽文件大小限制，默认100MB
-)
+book = Workbook()
+sheet = book.active
+sheet.title = "清单"
+sheet.append(["名称", "数量", "合计"])
+sheet.append(["螺母", 3, "=B2*2"])
+sheet.append(["垫片", 0, 0])
+book.create_sheet("说明")["A1"] = "批次一"
+book.save("lab.xlsx")
 
-result = md.convert("./data/扫描件物流单.pdf")
+doc = Document()
+doc.add_heading("清单核对", level=1)
+doc.add_paragraph("零值要保留")
+doc.sections[0].header.paragraphs[0].text = "内部页眉"
+doc.save("lab.docx")
 
-print(result.text_content)
+for cached in (False, True):
+    print(load_workbook("lab.xlsx", data_only=cached).active["C2"].value)
+for path in ("lab.docx", "lab.xlsx"):
+    print(MarkItDown().convert(path).text_content)
 ```
+
+我拿到的两次 C2 结果是 `=B2*2` 和 `None`。在转换文本里，两个工作表都有，公式所在格却是 `NaN`，下一行的零值保留了。这个样例没有经过电子表格软件重算，不能把缺失的缓存当作实际的 0。Word 正文和标题都在，页眉没有进入正文。在入库前给这些位置留一份明确的期望结果。
+
+可对照 [XLSX 转换实现](https://github.com/microsoft/markitdown/blob/main/packages/markitdown/src/markitdown/converters/_xlsx_converter.py)与 [VS Code 文档预览实验](/tools/office-preview/)。
 
 #### 批量转换文件夹内所有文件
 

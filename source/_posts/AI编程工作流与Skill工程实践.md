@@ -97,6 +97,20 @@ TDD 用代码描述要求，防的是「把代码改出 bug」；BDD（行为驱
 
 Skill 的价值在「约束」不在「能力」：它不教模型新本事，而是规定它按已验证的步骤走，降低方差，而不是提高上限。
 
+### AI 提议安装五个 PyCharm 插件时，先复核哪些需求
+
+我会把清单改写成五个任务，让助手先列出现有功能、需要新增的能力，以及验证动作。
+
+| 实际问题 | 先检查什么 | 用什么验收 |
+|---|---|---|
+| 英文菜单不熟悉 | [Language and Region](https://www.jetbrains.com/help/pycharm/language-and-region.html) 中的界面语言和随附语言包 | 重开设置页，检查菜单语言 |
+| 英文注释看不懂 | 翻译插件把选中的文本发给谁 | 用虚构的两行注释测试，业务代码不上传 |
+| Python 缩进不易看清 | [Editor → General → Appearance](https://www.jetbrains.com/help/pycharm/settings-editor-appearance.html) 中的 Show indent guides | 用多层 if 和循环对照缩进 |
+| 嵌套括号不易配对 | 先试跳到匹配括号，再看是否需要 [Rainbow Brackets](https://plugins.jetbrains.com/plugin/10080-rainbow-brackets) 的配色 | 检查主题、兼容版本和付费功能边界 |
+| 长文件不好跳转 | 先试结构视图、文件内符号搜索，再决定是否需要缩略图插件 | 用函数名找三个位置，比较所需操作 |
+
+这份表按 JetBrains 官方说明复核，未在本机安装 PyCharm 或实测第三方翻译。确有缺口时在 [Plugins](https://www.jetbrains.com/help/pycharm/managing-plugins.html) 查发布者、兼容版本和权限，每次只增加一个。保留原主题与按键方案，避免同时改多项后找不到冲突原因。
+
 ## 待验证
 
 - 各 CLI / IDE 候选与插件的当前版本、许可证与兼容性；

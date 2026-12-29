@@ -999,6 +999,12 @@ docker compose up -d --build
 
 ---
 
+### 修改 .env 后为什么没有变化
+
+先在自己的测试项目检查 `docker compose config` 解析出的服务配置。项目的 `.env` 可以只参与变量替换，容器里真正可见的键还要核对 `environment` 和 `env_file`。完整解析结果可能带有密码，不要直接上传。
+
+我用 [Python 与 Compose 的同名变量实验](/python/dotenv-compose/)验证了旧值覆盖和空值失败。示例在 macOS 上完成配置解析。Windows PowerShell 临时设置变量可用 `$env:DEMO_MODE = 'cli'`，建议在新开的测试终端操作，退出终端就不会继续影响其他会话。
+
 ## 8. Docker 常见问题排查手册
 
 ### 【通用前置排查 4 步走】

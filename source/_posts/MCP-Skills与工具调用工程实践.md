@@ -95,6 +95,23 @@ MCP 的价值是让 AI 从「会聊天」变成「能操作外部工具」。按
 - 无论哪种方式，客服或业务操作都需要权限控制、幂等设计、人工审核和结果回读；
 - 浏览器 Agent 还要考虑认证、网站限制和不完整结果等边界。
 
+### 先验证一个允许访问的域名
+
+我在独立虚拟环境里安装了 `browser-use==1.0.12`，用下面的代码检查导航规则。`DomainRules` 是该版的内部实现，升级后先核对[对应源码](https://github.com/browser-use/browser-use/blob/main/browser_use/domains.py)。脚本只做字符串匹配，不会打开网站。
+
+```python
+from browser_use.domains import DomainRules
+
+rules = DomainRules.of(allowed=["docs.example.org"])
+assert rules.blocked("https://docs.example.org/guide") is None
+assert rules.blocked("https://example.org/") is not None
+assert rules.blocked("https://shop.example.org/") is not None
+```
+
+三条断言分别检验应该放行的页面、上级域和同级站点。还要注意，允许列表不为空时，不能再假定禁止列表会叠加生效。导航范围也不能限制所有子资源或 Python 自己的网络请求。涉及真实登录、写入或付费操作时，需要独立的账号、环境和操作回执。本次只测规则计算，没有连接个人浏览器或模型。
+
+如果目标工具有 MCP 接口，可以先通过[本地工具对照实验](/ai/mcp-two-clients/)分离协议调用和模型选择。
+
 ## 待验证
 
 - 各类工具的版本、许可、下载量与星标需回官方仓库核实；

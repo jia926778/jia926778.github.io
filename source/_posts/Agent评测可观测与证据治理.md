@@ -64,6 +64,39 @@ Agent 上线前后最容易出错的，是把「链路通了」「接口返回�
 - 区分静态、Mock、真实依赖、端到端和发布级证据，输出已证 / 未证及下一步；
 - 不复制密钥、原始消息、完整日志或模型思维过程。
 
+### 视觉数据集先查跨集合重复
+
+从 [Roboflow Universe](https://docs.roboflow.com/universe) 等入口选数据集时，我会先记录项目、版本、许可和类别定义，再用少量样本检查标注坐标与划分。只要同一张图片同时出现在训练集和验证集，评测结果就值得重查。下面的示例用临时文件验证检查方法，不需要上传数据。
+
+```python
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+def by_digest(folder):
+    result = {}
+    for path in folder.rglob("*"):
+        if path.is_file() and path.suffix.lower() in {".png", ".jpg", ".jpeg"}:
+            digest = sha256(path.read_bytes()).hexdigest()
+            result.setdefault(digest, []).append(path.name)
+    return result
+
+with TemporaryDirectory() as root:
+    train, valid = Path(root) / "train", Path(root) / "valid"
+    train.mkdir()
+    valid.mkdir()
+    (train / "a.png").write_bytes(b"sample A")
+    (valid / "renamed.png").write_bytes(b"sample A")
+    (valid / "b.png").write_bytes(b"sample B")
+    left, right = by_digest(train), by_digest(valid)
+    shared = left.keys() & right.keys()
+    assert len(shared) == 1
+    for key in shared:
+        print(left[key], right[key])
+```
+
+这里用字节串模拟图片文件，只检查跨集合完全相同的内容。重新编码、裁剪、同一段视频的相邻帧都可能漏掉。真实评测还要按采集对象、场次或视频分组，抽样检查标签和近似图片。没有调用数据平台或训练模型。
+
 ## 四、金标与知识治理：候选不能直接进检索
 
 从授权的只读原件开始，按账号 / 客户 / 线程聚合，保留消息、方向、原始时间、原件指纹与上下文缺口；清洗引用边界后提炼「问题—回答—适用条件—证据」。来信与人工回复都不天然是正确答案。

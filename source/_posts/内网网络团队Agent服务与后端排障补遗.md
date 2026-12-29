@@ -42,6 +42,46 @@ toc: true
 
 ## 三、后端排障补遗
 
+### 数据库报连接失败，端口有响应能说明什么
+
+排查 MySQL 的 `Communications link failure` 时，先看完整的底层异常和时间点。首次连接就失败，先核对应用实际使用的主机、端口、名称解析和服务监听状态。复用空闲连接才失败，则要对照连接池、代理与服务端的空闲超时。不要只凭一行异常就改密码或放宽 TLS。
+
+下面的代码只在本机创建一个临时套接字。先绑定地址但不监听，比较 `connect_ex` 和 `connect`。随后对同一个地址开始监听，回读一个自定义字节。
+
+```python
+import socket
+
+with socket.socket() as service:
+    service.bind(("127.0.0.1", 0))
+    address = service.getsockname()
+    with socket.socket() as client:
+        client.settimeout(2)
+        code = client.connect_ex(address)
+        print("尚未监听", code)
+        assert code != 0
+    with socket.socket() as client:
+        client.settimeout(2)
+        try:
+            client.connect(address)
+        except OSError as exc:
+            print("connect", exc.errno)
+        else:
+            raise AssertionError("尚未监听却已连接")
+    service.listen()
+    with socket.socket() as client:
+        client.settimeout(2)
+        assert client.connect_ex(address) == 0
+        peer, _ = service.accept()
+        with peer:
+            peer.sendall(b"1")
+            assert client.recv(1) == b"1"
+            print("已收到测试响应")
+```
+
+我的 macOS 测试中，第一步返回非零值，第二步抛出异常，最后读到了测试响应。不同系统的错误码可能不同，超时异常的 `errno` 还可能为空。`connect_ex` 也不是所有异常都会转换成整数。例如地址解析问题仍可能抛异常。细节见 [Python socket 文档](https://docs.python.org/3/library/socket.html#socket.socket.connect_ex)。
+
+这个实验只验证本机 TCP 和一字节响应。对于数据库还要核验协议握手、TLS、认证、目标库以及简单查询。对于容器里的模型接口，要从实际调用方核对地址和端口映射，再验证应用响应。没有连接任何生产实例。
+
 ### 数据库扩展缺失分层排查
 
 创建扩展报「找不到扩展控制文件」时，先分清缺在哪一层：
