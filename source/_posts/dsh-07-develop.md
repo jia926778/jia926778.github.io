@@ -1,7 +1,7 @@
 ---
 title: 从源码运行 DSH 0.4.0-rc.1，为什么 Schema 导出返回 1？
 date: 2026-08-18 19:00:37
-updated: 2026-12-29 18:08:25
+updated: 2026-12-29 19:35:19
 permalink: dsh/develop/
 categories: AI
 tags: [DSH, AI编程, CLI]
@@ -11,7 +11,7 @@ toc: true
 
 Web 已经能打开，`--dump-config-schema` 仍然返回 1。两件事我在同一份 **DSH 0.4.0-rc.1** 源码里都复现了。查清原因要分别看启动时挂载了什么，以及导出器能把多少配置规则写成 JSON Schema。
 
-这组三篇只使用官方仓库的源码、内置组合包和工具。先在空目录构建，再用[真实模型查文件](/dsh/tool/)，最后[对照 Native 和 PTC](/dsh/framework/)。[系列目录](/dsh/)
+这组实验只使用官方仓库的源码、内置组合包和工具。先在空目录构建，再用[真实模型查文件](/dsh/tool/)，再[对照 Native 和 PTC](/dsh/framework/)。如果启动时报缺少服务，可以用同一个实验目录[追踪 Cordis 依赖与生命周期](/dsh/cordis/)。[系列目录](/dsh/)
 
 ## DSH 原教程与本次版本
 

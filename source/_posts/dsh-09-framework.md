@@ -1,7 +1,7 @@
 ---
 title: 从 Native 到 PTC，怎样判断 DSH 真的读到了文件？
 date: 2026-12-24 12:03:19
-updated: 2026-12-29 18:08:25
+updated: 2026-12-29 19:35:19
 permalink: dsh/framework/
 categories: AI
 tags: [DSH, Agent, AI编程]
@@ -96,3 +96,5 @@ grep '"phase":"step_' ../ptc.jsonl
 去掉 PTC 覆盖文件，回到[第 08 篇的原生命令](/dsh/tool/#events)，重新加载 `../native.yml`。新建会话，重复同一问题。该补丁只作用于当前命令，不必修改个人配置。遇到 `sandbox-unavailable` 时先检查系统是否允许创建沙箱，不要关闭权限保护来取得成功结果。
 
 这次只比较了选定的模型、输入和运行配置。Native 限定了三个候选工具，PTC 使用内置组合，题目也额外提示了 `inspect`，无法从这些样例推算两种模式的总体准确率。对文件读取和搜索，我会先用更容易核对参数的 Native。需要让程序组合处理多项结果时，再验证 PTC 的代码、输出和最终答复。
+
+同一轮里，工具返回后还可以继续补充要求。下一组实验先看[服务和监听器何时释放](/dsh/cordis/)，再用方舟观察[下一步和下一轮的区别](/dsh/agent/#steer)。

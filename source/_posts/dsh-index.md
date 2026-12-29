@@ -1,11 +1,11 @@
 ---
 title: 我的 DSH 使用笔记 · 从一次升级到给团队做 Agent
 date: 2026-11-06 23:40:39
-updated: 2026-12-29 18:08:25
+updated: 2026-12-29 19:35:19
 permalink: dsh/
 tags: [DSH, Agent]
 categories: AI
-description: 从日常使用到源码构建，按问题选读。附 0.4.0-rc.1 原生工具、方舟和本机模型实验。
+description: 从日常使用到源码构建，按问题选读。附 0.4.0-rc.1 原生工具、方舟、Cordis、Agent 调度和会话恢复实验。
 toc: true
 ---
 
@@ -31,18 +31,25 @@ toc: true
 | 想从源码运行 DSH | [07 · 启动后为什么导出 Schema 仍报错](/dsh/develop/) | 隔离构建、Web 鉴权、完整性诊断 |
 | 想确认模型选了什么工具 | [08 · 模型真的只读了第二行吗](/dsh/tool/) | 方舟与本机模型、真实入参、文件核对 |
 | 想追踪程序执行 | [09 · 从 Native 到 PTC](/dsh/framework/) | 原生注册表、程序输出和任务验收 |
+| 已经配置了插件，为什么还在等待 | [10 · Cordis 服务与生命周期](/dsh/cordis/) | 依赖、资源释放和五种事件分发 |
+| 为什么最后一行没显示前一条回复 | [11 · Agent 调度](/dsh/agent/) | 用方舟验证下一步与下一轮 |
+| 重启后怎样接着上次的问题 | [12 · 会话管理](/dsh/session/) | 跨进程恢复、日志和单写者冲突 |
+| 官方文档与本机版本对不上 | [13 · 框架参考查阅表](/dsh/reference/) | 89 个入口与版本差异 |
 
 这份目录按系列最早的一段讨论归档。各篇沿用主要讨论或参考文档的日期，文中标注的版本和实验结论以复核日为准。照着技术文档动手的读者可以直接从 [07 的独立实验目录](/dsh/develop/#lab) 开始。
 
 ## DSH 0.4.0-rc.1 框架教程
 
-DSH 原教程可以从[插件开发入门](https://deepseek-harness.github.io/deepseek-harness/develop/basic/)和[框架参考](https://deepseek-harness.github.io/deepseek-harness/reference/)进入。在线文档会更新，下面三篇保留了本次实测所用的版本链接。
+DSH 原教程可以从[插件开发入门](https://deepseek-harness.github.io/deepseek-harness/develop/basic/)和[框架参考](https://deepseek-harness.github.io/deepseek-harness/reference/)进入。在线文档会更新，下面几篇保留了本次实测所用的版本链接。
 
 1. [单独构建官方源码](/dsh/develop/#lab)，核对 Web 和 Headless，按插件 ID 排查 [Schema 导出不完整](/dsh/develop/#schema)。
 2. 用[方舟或本地 Qwen3](/dsh/tool/)读取同一个文件。替换一行后重复提问，对照[真实参数和工具消息](/dsh/tool/#events)。
 3. 切换到仓库自带的 [PTC 入口](/dsh/framework/#ptc)，确认程序实际读取了目标文件。两次 `run_code` 成功也可能只查了当前目录。
+4. 暂时移除一个内置服务，观察 [Cordis 如何释放资源和重新激活消费方](/dsh/cordis/#fiber)。
+5. 在文件读取后[同时发送 steer 和 followup](/dsh/agent/#steer)，追踪两条要求分别进入哪一轮。
+6. [关闭进程再恢复会话](/dsh/session/#resume)，用同一句问题新开会话作对照，最后查看[写入冲突](/dsh/session/#conflict)。
 
-三篇共用一份源码和合成文件。只用框架自带的模型适配与工具，不需要安装额外插件。
+这些实验只使用框架自带的模型适配与工具，不需要安装额外插件。想按服务名找固定版本原文，可以查[开发教程与框架参考对照表](/dsh/reference/)。
 
 ## 初次接触 DSH，可以先做一个五分钟实验
 
