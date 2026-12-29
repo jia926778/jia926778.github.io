@@ -1,6 +1,6 @@
 ---
 title: 改了 .env 为什么不生效？从 Python 一直查到 Docker Compose
-date: 2026-12-14
+date: 2026-04-15 13:30:00
 updated: 2026-12-29 16:08:00
 permalink: python/dotenv-compose/
 categories: Python
@@ -9,7 +9,7 @@ description: 用同一个测试变量逐层核对文件、进程、Compose 插�
 toc: true
 ---
 
-*原会话在 2026 年 10 月 19 日之前，存档只保留了标题。这里按收录该标题的文档日期归档，操作与版本以更新日的实测为准。*
+*[DeepAgents 手册](/2026/04/15/DeepAgents%E5%BC%80%E5%8F%91%E5%AE%9E%E6%88%98%E5%AE%8C%E6%95%B4%E6%89%8B%E5%86%8C/)里已经用过 `load_dotenv()`。本文按那次记录归档，更新时补测了环境变量优先级和 Compose 插值。*
 
 在终端里改了一个值，Python 读到的还是旧值。放进 Compose 项目后，配置里能搜到这个值，服务里却找不到原变量。我用一个叫 `DEMO_MODE` 的无害变量把这两个问题拆开。
 
