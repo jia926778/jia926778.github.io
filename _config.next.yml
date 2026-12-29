@@ -327,6 +327,7 @@ local_search:
 # ---------------------------------------------------------------
 # CDN Settings
 # ---------------------------------------------------------------
+preconnect: true
 vendors:
   internal: local
   plugins: jsdelivr

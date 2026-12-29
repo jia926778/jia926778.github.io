@@ -48,14 +48,12 @@
 
 {{ next_font() }}
 
-{{ next_vendors('fontawesome') }}
+<link rel="stylesheet" href="{{ theme.vendors.fontawesome.url }}" media="print" onload="this.media='all'"
+  {% if theme.vendors.fontawesome.integrity %}integrity="{{ theme.vendors.fontawesome.integrity }}" crossorigin="anonymous"{% endif %}>
+<noscript>{{ next_vendors('fontawesome') }}</noscript>
 
 {%- if theme.motion.enable %}
   {{ next_vendors('animate_css') }}
-{%- endif %}
-
-{%- if theme.fancybox %}
-  {{ next_vendors('fancybox_css') }}
 {%- endif %}
 
 {%- if theme.pace.enable %}

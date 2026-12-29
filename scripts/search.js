@@ -1,5 +1,6 @@
 'use strict';
 
+const buildIndex = require('../lib/search-index');
 const { parseDocument, DomUtils } = require('htmlparser2');
 
 // 用同一组正文元素生成锚点与索引，避免把高亮代码的行号当成搜索结果。
@@ -46,5 +47,6 @@ hexo.extend.generator.register('passages', function(locals) {
     };
   });
   posts.sort((a, b) => a.url.localeCompare(b.url, 'en'));
-  return { path: this.config.search.path, data: JSON.stringify(posts) };
+  // 已发布的旧页面仍使用完整索引，新页面只请求命中分片。
+  return [{ path: this.config.search.path, data: JSON.stringify(posts) }, ...buildIndex(posts)];
 });
