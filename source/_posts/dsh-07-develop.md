@@ -1,7 +1,7 @@
 ---
 title: DSH 插件开发入门，Web 打开了，为什么工具没加载？
 date: 2026-08-18 19:00:37
-updated: 2026-12-29 17:10:00
+updated: 2026-12-29 17:44:54
 permalink: dsh/develop/
 categories: AI
 tags: [DSH, AI编程, CLI]
@@ -11,9 +11,23 @@ toc: true
 
 我把官方的问候工具放到一个空目录，启动 Web，终端打印了访问地址。往上翻几行，才发现还有一句 `1 entry did not activate`。工具没有加载。把相对路径换成绝对路径，报错一字没变。
 
-[第一个插件](https://deepseek-harness.github.io/deepseek-harness/develop/basic/)有个容易跳过的前提，读者已经准备好了源码仓库。我用的是 **npm 安装的 0.4.0-rc.1**。接下来从空目录开始，先让 Web 加载一个没有外部依赖的插件，再让它计算装箱数。全程不用密钥。
+官方入门教程假设你已经构建好了源码仓库。我用的是 **npm 安装的 0.4.0-rc.1**。接下来从空目录开始，先让 Web 加载一个没有外部依赖的插件，再让它计算装箱数。全程不用密钥。
 
 *按[入门原文的修订时间](https://github.com/deepseek-ai/deepseek-harness/commit/8d3674695ba708d90719fad504357c1897fd7fce)归档。2026-12-29 在 macOS、Node.js 26.15.1、npm 12.2.3 上复验。[系列目录](/dsh/) · [下一篇，工具执行](/dsh/tool/) · [打包与框架参考](/dsh/framework/)*
+
+## DSH 原教程与本地实测
+
+[第一个插件](https://deepseek-harness.github.io/deepseek-harness/develop/basic/) · [插件配置](https://deepseek-harness.github.io/deepseek-harness/develop/basic/config) · [插件与生命周期](https://deepseek-harness.github.io/deepseek-harness/develop/framework/)
+
+在线文档会继续更新。为方便对照，我从 **0.4.0-rc.1** 对应的 [入门原稿](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/index.zh.md)和[配置原稿](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/config.zh.md)取出 TypeScript 代码，在下面的 npm 工程里分别加载。两个示例各用一份补丁，`name` 指向各自的文件。
+
+| 在本机 Web 启动时检查什么 | 终端实际打印 |
+| --- | --- |
+| 入门原稿「创建插件文件」里的 `apply` | `[hello-plugin] plugin loaded!` |
+| 配置原稿第一个示例，省略整段 `config` | `Hello` |
+| 同一示例，补上原稿的 `greeting` 和 `maxRetries` | `Hi there` |
+
+想复跑原稿，可先按下文装好依赖，创建 `scratch-plugin/src`，按原稿保存 `my-plugin.ts` 和 `scratch-plugin/cordis.yml`，再从工程根目录运行 `dsh web --patch ./scratch-plugin/cordis.yml --no-open --host 127.0.0.1 --port 0`。每次替换源码后重启。下面用更短的 JavaScript 例子单独观察加载和卸载。
 
 ## 先分清三种运行位置
 
@@ -116,12 +130,11 @@ dsh web --patch ./hello.yml --no-open --host 127.0.0.1 --port 0
 ```
 
 ```bash
-dsh web --patch overlay.yml --dump-config-schema > schema.json
-grep -A 10 '"capacity"' schema.json
+dsh web --patch overlay.yml --dump-config | grep -A 3 'id: box-demo'
 dsh web --patch overlay.yml --no-open --host 127.0.0.1 --port 0
 ```
 
-看到 `[box] ready 12` 后，用编辑器将 `overlay.yml` 里的 12 改成 8。等看到新日志后再改回 12。我看到了下面的顺序。
+第一条应列出 `box-demo`、解析后的文件路径和 `capacity: 12`。第二条启动后，看到 `[box] ready 12` 时，用编辑器将 `overlay.yml` 里的 12 改成 8。等看到新日志后再改回 12。我看到了下面的顺序。
 
 ```text
 [box] ready 12
@@ -135,4 +148,16 @@ dsh web --patch overlay.yml --no-open --host 127.0.0.1 --port 0
 
 我起初每两秒就改回去，没看到中间状态。默认配置监听要等写入稳定，Web 的 `hmr.root: []` 也没有打开整个源码树的监听。改了源码可重启确认，Headless 每次重新启动。查看[热重载实现说明](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/hmr/README.zh.md)时注意区分配置文件与模块文件。
 
-按 Ctrl+C，确认容量已恢复 12。在同一个终端执行 `node check.mjs`。看到六行“通过”后，接着看[为什么错误参数也能让进程正常退出](/dsh/tool/)。实验结束时输入 `exit` 回到原终端。文件仍在 `$lab`，核对目录后按需保留或清理。
+按 Ctrl+C 停止 Web，确认容量已恢复 12。
+
+### 可选诊断，导出 Schema 时先看退出码
+
+```bash
+dsh web --patch overlay.yml --dump-config-schema > schema.json 2> schema.log
+echo "$?"
+grep 'dsh: error' schema.log
+```
+
+在这次安装中，命令返回 **1**。`schema.json` 里虽然能找到 `capacity` 的默认值 12 和范围 1 到 10000，但日志里有 6 条 `unrecognized Loader tree carrier`。去掉 `--patch overlay.yml` 再导出，仍是同样的 6 条错误。这个对照说明仅凭这些报错无法认定装箱插件有问题，也不能把这份文件当作完整的 Schema 交给自动化流程。
+
+核对配置时，先看 `--dump-config` 的合并结果，再对照上面的热重载日志和[容量为 0 时的失败记录](/dsh/tool/#invalid-config)。在同一个终端执行 `node check.mjs`。看到六行“通过”后，接着看[为什么错误参数也能让进程正常退出](/dsh/tool/)。实验结束时输入 `exit` 回到原终端。文件仍在 `$lab`，核对目录后按需保留或清理。

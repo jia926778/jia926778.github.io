@@ -1,7 +1,7 @@
 ---
 title: DSH 框架排查手册，从安装组合包到用 run_code 调用工具
 date: 2026-12-24 12:03:19
-updated: 2026-12-29 17:10:00
+updated: 2026-12-29 17:44:54
 permalink: dsh/framework/
 categories: AI
 tags: [DSH, Agent, AI编程]
@@ -12,6 +12,21 @@ toc: true
 同一份装箱工具，我在普通模式里能直接调用 `box_count`，改成 PTC 却提示缺少工具。终端里明明打印了 `[box] ready 12`。两个现象可以同时成立，插件注册成功后，还要看当前 Agent 的这一步拿到了哪些入口。
 
 以下按照[架构原文修订时间](https://github.com/deepseek-ai/deepseek-harness/commit/d26abda2e1fa163b0ebffc6654ff848dc0f0c4e2)归档，2026-12-29 在 **0.4.0-rc.1** 复验。先准备好[示例目录](/dsh/develop/#lab)，确认[六项工具检查](/dsh/tool/)通过。本文沿用同一终端与独立数据目录。
+
+## DSH 原教程与本地实测
+
+- 安装和启动时，先看[打包与安装插件](https://deepseek-harness.github.io/deepseek-harness/develop/basic/publish)和[服务与依赖](https://deepseek-harness.github.io/deepseek-harness/develop/framework/service)。
+- 工具已经加载却调不到时，对照[框架架构](https://deepseek-harness.github.io/deepseek-harness/reference/)、[Agent 轮次与步骤生命周期](https://deepseek-harness.github.io/deepseek-harness/reference/agent-lifecycle)和[工具执行流水线](https://deepseek-harness.github.io/deepseek-harness/reference/tool-execution-pipeline)。
+
+这次我在两个独立的数据目录中分别试了 Web 和 Headless。Web 启动日志用来检查插件是否加载，Headless 的回放记录用来核对工具是否执行。
+
+| 操作 | 实测结果 |
+| --- | --- |
+| Web 安装后不传开发补丁 | 出现 `[box] ready 12`，带令牌打开页面返回 HTTP 200 |
+| Headless 计算 25 件物品的箱数 | 默认 3 箱，覆盖容量为 8 后变为 4 箱 |
+| 切换 PTC，仍请求普通工具 | 回放程序报告缺少 `box_count`，退出码为 1 |
+| 切换 PTC，改用 `run_code` | 外层调用完成，输出数值 3 和换行符 |
+| 卸载 Headless 组合包 | 直接回放退出码为 1，显式加载本地补丁后又得到 3 箱 |
 
 ## 先让工具离开临时补丁
 
@@ -30,7 +45,21 @@ dsh headless --patch replay.yml 装箱
 
 这次只保留回放补丁。我的 `dependencies` 里出现了指向本地目录的 `link:` 依赖，`dsh.profile.bundles` 依次列出 base、headless 和 dsh-box-demo，实际输出“需要 3 箱”。pnpm 提示链接包的 peer 依赖可能无法解析。这套工程在父目录显式安装了所需包，运行结果确认了当前路径可用。把链接目录移走就会改变这个条件。
 
-**别漏看 profile 名。** 这里只装到 headless，Web 的清单不受影响。需要长期给 Web 用时，在另一个干净实验目录里执行 `dsh plugin --profile web add ./boxes`，再用 `dsh web --no-open --port 0` 检查。不要安装用于演示的回放适配器。[profile 启动逻辑](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/apps/cli/src/profile-boot.ts)
+**别漏看 profile 名。** 这里只装到 headless，Web 的清单不受影响。也想核对 Web 时，可以在同一工程临时切换数据目录。看到 `[box] ready 12` 并打开完整地址后，按 Ctrl+C 停止 Web。
+
+```bash
+web_home=$(mktemp -d) || exit 1
+DSH_HOME="$web_home" dsh plugin --profile web add ./boxes &&
+  DSH_HOME="$web_home" dsh web --no-open --host 127.0.0.1 --port 0
+```
+
+在同一终端卸载刚才的 Web 测试包。命令前面的变量只对该次进程生效，Headless 继续使用原来的实验目录。
+
+```bash
+DSH_HOME="${web_home:?}" dsh plugin --profile web remove dsh-box-demo
+```
+
+不要安装用于演示的回放适配器。[profile 启动逻辑](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/apps/cli/src/profile-boot.ts)
 
 ## 覆盖已有配置，别重复注册
 
@@ -45,7 +74,7 @@ dsh headless --patch eight.yml --patch replay.yml 装箱
 
 ## 从一条配置跟到一次结果
 
-对照[官方框架参考](https://deepseek-harness.github.io/deepseek-harness/reference/)，我把常查的位置放到同一张表里。下列源码链接固定在同一次发布。
+在[上一篇的事件记录](/dsh/tool/#events)中运行 `grep '"phase":"step_start"' ok.jsonl`，会看到同一轮里的第 1 步和第 2 步。下列源码链接固定在同一次发布。
 
 | 观察点 | 实例里的证据 | 下一步查什么 |
 | --- | --- | --- |
