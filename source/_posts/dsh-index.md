@@ -1,7 +1,7 @@
 ---
 title: 我的 DSH 使用笔记 · 从一次升级到给团队做 Agent
 date: 2026-11-06 23:40:39
-updated: 2026-12-29 13:47:00
+updated: 2026-12-29 17:44:54
 permalink: dsh/
 tags: [DSH, Agent]
 categories: AI
@@ -33,6 +33,16 @@ toc: true
 | 要分发给同事，或改成程序调用 | [09 · 打包、PTC 和框架查错](/dsh/framework/) | 安装、覆盖、卸载和 Native 与 PTC 对照 |
 
 这份目录按系列最早的一段讨论归档。各篇沿用主要讨论或参考文档的日期，文中标注的版本和实验结论以复核日为准。照着技术文档动手的读者可以直接从 [07 的独立实验目录](/dsh/develop/#lab) 开始。
+
+## DSH 0.4.0-rc.1 框架教程
+
+DSH 原教程可以从[插件开发入门](https://deepseek-harness.github.io/deepseek-harness/develop/basic/)和[框架参考](https://deepseek-harness.github.io/deepseek-harness/reference/)进入。在线文档会更新，下面三篇保留了本次实测所用的版本链接。
+
+1. [搭好实验目录](/dsh/develop/#lab)，核对 Web 加载和配置热重载。导出 Schema 遇到报错时，先检查合并后的配置。
+2. [跑一次原教程的 greet](/dsh/tool/#greet)，确认返回 `Hello, Ada!`，再用装箱工具检查三组正常输入和三组错误输入。
+3. [把工具装进独立的 profile](/dsh/framework/)，比较普通调用和 [PTC 调用](/dsh/framework/#ptc)，最后卸载并复测。
+
+这条路线用 npm 安装固定版本，用本地回放适配器发起工具请求。无需 API Key，验证范围不包括模型自主选择工具。
 
 ## 初次接触 DSH，可以先做一个五分钟实验
 

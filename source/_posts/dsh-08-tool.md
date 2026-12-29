@@ -1,7 +1,7 @@
 ---
 title: DSH 工具调用实战，为什么命令退出码是 0，工具却失败了？
 date: 2026-08-27 23:14:31
-updated: 2026-12-29 17:10:00
+updated: 2026-12-29 17:44:54
 permalink: dsh/tool/
 categories: AI
 tags: [DSH, Agent, AI编程]
@@ -14,6 +14,32 @@ toc: true
 这篇用 **DSH 0.4.0-rc.1** 把同一个问题跑两遍。固定的本地适配器负责提出调用、读回工具消息。参数检查、工具执行、会话事件和命令行输出都交给真实 DSH。这样可以独立验证插件，模型能否自主选对工具要另测。
 
 *按[工具教程的修订时间](https://github.com/deepseek-ai/deepseek-harness/commit/3ca9c7d4891760ba366123bf9f5d45ed7133c088)归档，2026-12-29 复验。先完成[独立目录和示例下载](/dsh/develop/#lab)。本篇默认使用新的 headless profile，尚未安装组合包。*
+
+## DSH 原教程与本地实测
+
+[开发一个工具](https://deepseek-harness.github.io/deepseek-harness/develop/basic/tool) · [工具编写参考](https://deepseek-harness.github.io/deepseek-harness/reference/cookbook/adding-a-tool) · [事件系统](https://deepseek-harness.github.io/deepseek-harness/develop/framework/events) · [LLM 适配器](https://deepseek-harness.github.io/deepseek-harness/develop/practice/llm-adapter)
+
+<a id="greet"></a>
+### 先跑原教程的 greet
+
+在[实验目录](/dsh/develop/#lab)执行 `mkdir -p scratch-plugin/src`。将 [0.4.0-rc.1 原稿](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/tool.zh.md)中「创建工具插件」的完整 TypeScript 代码保存到 `scratch-plugin/src/my-plugin.ts`。如果上篇用过这个文件，先另存旧例子。以下命令从实验目录根部执行。
+
+```bash
+printf '%s\n' '- insert:' '    - id: greet-demo' '      name: ./scratch-plugin/src/my-plugin.ts' > greet.yml
+sed "s/'box_count'/'greet'/g" replay.mjs > greet-replay.mjs
+sed 's/replay\.mjs/greet-replay.mjs/' replay.yml > greet-replay.yml
+BOX_PTC=0 BOX_ARGS='{"name":"Ada"}' dsh headless --patch greet.yml --patch greet-replay.yml --json 问候 > greet.jsonl
+grep -E '"type":"(tool_call|tool_result)"' greet.jsonl
+```
+
+我保留了原稿的工具实现，只在回放脚本副本中改了请求和监听的工具名。原教程通过 Web 向模型提问，这里用 Headless 发出固定请求。核对两行里的 `callId`，就能确认问候语来自这次调用。
+
+```jsonl
+{"type":"tool_call","callId":"box-1","tool":"greet","input":{"name":"Ada"}}
+{"type":"tool_result","callId":"box-1","status":"completed","result":"Hello, Ada!"}
+```
+
+后面的装箱实验继续用原来的 `replay.yml`。同一条链路能不能识别错误输入，接下来用 3 组正常值和 3 组异常值检验。
 
 ## 三处校验，各管一件事
 
@@ -60,6 +86,7 @@ export function apply(ctx, { capacity }) {
 
 `inject = ['tools']` 表明这个插件要等工具服务就绪。`Config` 是运行时可用的校验器，单写 TypeScript 接口无法给 JavaScript 输入补默认值。`output.schema` 约定返回整数。`render` 把它组织成模型看到的文字。返回整数让下一篇的程序能直接拿它做运算。[参数实现](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/core/tools/src/schema.ts) · [工具编写约定](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cookbook/adding-a-tool.zh.md)
 
+<a id="invalid-config"></a>
 ### 做一次坏配置实验
 
 ```bash
@@ -125,7 +152,7 @@ node check.mjs
 
 这次进程返回 0，因为回放适配器成功读到了错误消息，并把它作为最后的文字回复。该次 `tool_result` 的 `status` 是 `error`，`error.code` 是 `INVALID_ARGS`。业务脚本如果只判断进程是否成功，就会把失败算进去。
 
-[自动检查脚本](/downloads/dsh-rc1/check.mjs)为本身创建临时数据目录。每例要求恰好一次调用、一次结果，检查工具名、请求内容、调用 ID、结果状态和最后的回传文字。这个“一次”只适用于本例。多工具任务需要逐个关联 `callId`。
+[自动检查脚本](/downloads/dsh-rc1/check.mjs)单独创建临时数据目录。每例要求恰好一次调用、一次结果，检查工具名、请求内容、调用 ID、结果状态和最后的回传文字。这个“一次”只适用于本例。多工具任务需要逐个关联 `callId`。
 
 | 输入 | 本次实际结果 |
 | --- | --- |
