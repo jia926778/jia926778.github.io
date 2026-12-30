@@ -1,7 +1,7 @@
 ---
 title: DSH Web 扩展怎么排查？从侧栏按钮到配置落盘
 date: 2026-07-27 23:29:15
-updated: 2026-12-30 09:21:15
+updated: 2026-12-30 11:32:39
 permalink: dsh/client/
 categories: AI
 tags: [DSH, Agent]
@@ -91,6 +91,6 @@ console.log(fold(reopened.agent.session.header).length, fold(child.header).lengt
 
 另一个独立命令 `dsh_case23 telemetry` 用 Ark 回答一个合成问题。脚本只在这个实验里启用 `FEEDBACK`，提前把 OTLP 地址固定到临时的 `127.0.0.1` 端口，使用 `FEEDBACK_ONLY`，不保存请求正文。模型回答后的 1.2 秒观察窗口内没有批次，调用原生 `recordFeedback` 写入测试标记后，本地 `/v1/logs` 收到一次 POST，解压后的批次含 1 条日志和该标记。
 
-这里本机接收的是遥测数据，推理仍调用方舟。不要把这段提交反馈的代码移到日常 profile，配置不同会改变接收地址。没有测试外部采集平台、所有脱敏规则或真实桌面控制。macOS Web 运行时能读到提供方 `dsh-cua`，这只能确认注册成功。[遥测原文](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/session-telemetry.zh.md) · [配置合成顺序](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/app-boot/src/profile-context.ts#L96-L116)
+这里本机接收的是遥测数据，推理仍调用方舟。不要把这段提交反馈的代码移到日常 profile，配置不同会改变接收地址。没有测试外部采集平台、所有脱敏规则或真实桌面控制。macOS Web 运行时能读到提供方 `dsh-cua`，这只能确认注册成功。另见[用独立虚拟桌面验证实际输入与回读](/dsh/computer-use/)，使用的是另一套提供方。[遥测原文](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/session-telemetry.zh.md) · [配置合成顺序](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/app-boot/src/profile-context.ts#L96-L116)
 
 *按[官方原文首次提交](https://github.com/deepseek-ai/deepseek-harness/commit/3f9c58855b0c11e6edf0385d49f8cf1cf491edf3)归档，2026-12-30 用 0.4.0-rc.1 复核。* [系列目录](/dsh/) · [文档对照表](/dsh/reference/)
