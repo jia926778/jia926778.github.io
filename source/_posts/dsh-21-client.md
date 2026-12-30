@@ -1,7 +1,7 @@
 ---
 title: DSH Web 扩展怎么排查？从侧栏按钮到配置落盘
 date: 2026-07-27 23:29:15
-updated: 2026-12-30 09:00:01
+updated: 2026-12-30 09:21:15
 permalink: dsh/client/
 categories: AI
 tags: [DSH, Agent]
@@ -55,7 +55,7 @@ printf '\n第二次核验 OAK-62\n' >> parcel.md
 2. 在隔离目录下查看 `data/case-web-…/profiles/web/cordis.patch.yml`。本次看到 `id: permission` 下的 `defaultPreset: read-only`。刷新后重新打开设置，选择仍保留。
 3. 用另一个空白实验工作区新建会话，等输入框和模型加载完成。先确认模式再发消息。我的第一次对照用了两个临时工作区，旧草稿显示原值，切到另一个工作区后新输入框显示只读。把默认值恢复为 `workspace-write` 时，已开始的只读会话没有跟着放宽。
 
-这次从页面操作核对到了磁盘和刷新后的状态。Remote 方法与 Gateway 的调用关系来自源码对照。没有单独抓取网络帧，也没有新写设置页或流式接口。遇到设置显示和落盘不一致，先核对当前 profile、修改对象和修订号。
+这次从页面操作核对到了磁盘和刷新后的状态。Remote 方法与 Gateway 的调用关系来自源码对照。这一步只用现有页面，没有单独抓取网络帧。另见[从头编写设置页](/dsh/settings-lab/)和[追踪模型流事件](/dsh/adapter/#stream)。遇到设置显示和落盘不一致，先核对当前 profile、修改对象和修订号。
 
 <a id="persist"></a>
 ## 插件配置与会话记录分开验证

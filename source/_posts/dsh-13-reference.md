@@ -1,7 +1,7 @@
 ---
 title: DSH 框架参考怎么查？从遇到的问题找回 rc.1 的原文
 date: 2026-07-13 15:38:47
-updated: 2026-12-30 09:00:01
+updated: 2026-12-30 09:21:15
 permalink: dsh/reference/
 categories: AI
 tags: [DSH, Agent]
@@ -42,7 +42,7 @@ pnpm --silent exec vitest run \
 
 ## 如何读下面的表
 
-最初的第 07–12 篇能对照 45 个入口。我又逐一检查了剩余 43 项，其中 20 项直接操作了相应的运行入口，23 项主要核对源码和上游用例。表中“实操”只表示右栏写出的那一步实际运行过，包含正常和失败场景。原先标作“专项”的条目已按下方的第二轮结果更新。点击用例数可以查看具体测试，不能将整份测试文件的用例数理解为某一个功能的通过率。
+最初的第 07–12 篇能对照 45 个入口。我又逐一检查了剩余 43 项，其中 20 项直接操作了相应的运行入口，23 项主要核对源码和上游用例。表中“实操”只表示右栏写出的那一步实际运行过，包含正常和失败场景。原先标作“专项”的条目已按下方的后续复查结果更新。点击用例数可以查看具体测试，不能将整份测试文件的用例数理解为某一个功能的通过率。
 
 第一轮选跑 58 个官方测试文件，包括子智能体、工具、沙箱和后台任务的补充用例。共 2,247 项通过，失败和跳过均为零。与上面的 309 项有重合，不相加。下载[文件清单](/downloads/dsh-rc1/tests43.txt)放到 `src` 上一级，在[隔离 Bash](/dsh/develop/#lab)里检查路径再执行。测试目录不使用 Ark 密钥。
 
@@ -75,14 +75,20 @@ do
 done
 ```
 
+### 七个入口的第三轮复查
+
+第 22–24 篇补做上轮的 5 项部分验证和 2 项校验。其中 6 项跑通了表中列出的流程。原先的 23 项现在有 **22 项实操、1 项部分验证**。自动电脑操作只查到提供方和系统授权，未操作个人桌面。子系统这一行跟踪一条跨服务的真实调用，不代表每个子系统的所有分支都测过。
+
+[下载本轮示例和测试清单](/downloads/dsh-rc1/lab7.zip)。先读[独立环境准备](/dsh/bundle/#prepare)。只在实验目录装入自写插件，未引入第三方插件或发布到 npm。17 个上游测试文件共通过 705 例，与 Ark 实验分别统计。[仓库检查和基线问题](/dsh/adapter/#checks)见第 24 篇。
+
 ## 从插件开发到 Cordis
 
 | 原文 | 博客 | 查什么 |
 | --- | --- | --- |
-| [第一个 Harness 插件](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/index.zh.md) | [07](/dsh/develop/) | 从配置树找到模块入口，示例插件的编写留给原教程 |
+| [第一个 Harness 插件](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/index.zh.md) | [07](/dsh/develop/) | 从配置树找到模块入口，接着[编写第一个插件](/dsh/bundle/) |
 | [开发一个 Tool](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/tool.zh.md) | [08](/dsh/tool/) | 看现有工具如何暴露给模型，新增工具还要定义执行和返回值 |
 | [插件配置](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/config.zh.md) | [07](/dsh/develop/) | 分开检查 Config 类型、运行时校验和 Schema 导出 |
-| [打包与安装插件](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/publish.zh.md) | 部分 · [10 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/plugin-manager/tests/install-spec.spec.ts) | [18](/dsh/lsp/#pack) 打包内置服务、查包内文件。没有安装 bundle 或发布新包 |
+| [打包与安装插件](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/publish.zh.md) | 实操 · [10 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/plugin-manager/tests/install-spec.spec.ts) | [22](/dsh/bundle/#install) 从 tgz 离线安装，启动 Web，卸载并核对残留配置 |
 | [插件与生命周期](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/framework/index.zh.md) | [10](/dsh/cordis/) | 观察同一 Fiber 失去依赖和显式销毁后的不同去向 |
 | [服务与依赖](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/framework/service.zh.md) | [10](/dsh/cordis/) | 从一个权限错误沿 shell 追到 subprocess |
 | [事件系统](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/framework/events.zh.md) | [10](/dsh/cordis/) | 比较五种分发，试一次返回数字 0 的监听器 |
@@ -90,7 +96,7 @@ done
 | [LLM 适配器](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/practice/llm-adapter.zh.md) | [08](/dsh/tool/) | 用现成适配器识别协议与模型名，写适配器另查流式分块约定 |
 | [持久化 Harness 插件](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/practice/dynamic-cordis.zh.md) | 实操 · [15 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/plugin-manager/tests/patch.spec.ts) | [21](/dsh/client/#persist) 管理器停用内置条目，重启核对并恢复。未用提示词安装组合包 |
 | [总览](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cordis-tutorial/index.zh.md) | [10](/dsh/cordis/) | 从一个空 Context 开始理解装配顺序 |
-| [1. 第一个插件](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cordis-tutorial/01-first-plugin.zh.md) | 部分 · [5 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/scripts/cordis-loader-resolve.spec.ts) | [18](/dsh/lsp/) 由 Loader 加载三个自带模块，没有编写新插件 |
+| [1. 第一个插件](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cordis-tutorial/01-first-plugin.zh.md) | 实操 · [5 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/scripts/cordis-loader-resolve.spec.ts) | [22](/dsh/bundle/) 编写 apply、声明依赖、注册系统指令，由 Web 加载 |
 | [2. 生命周期与副作用](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md) | [10](/dsh/cordis/) | 删除服务时看监听器和清理函数是否只执行一次 |
 | [3. 服务](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cordis-tutorial/03-services.zh.md) | [10](/dsh/cordis/) | 必需项列入 inject，可选项在使用处探测 |
 | [4. 事件](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cordis-tutorial/04-events.zh.md) | [10](/dsh/cordis/) | 追踪 waterfall 中停止传递或重复调用 next 的结果 |
@@ -123,18 +129,18 @@ done
 
 | 原文 | 博客 | 查什么 |
 | --- | --- | --- |
-| [新增 Package](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cookbook/adding-a-package.zh.md) | 校验 · [61 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/scripts/verify-package-dependencies.spec.ts) | 运行 verify-package-dependencies 检查 124 个包。未新建或发布包 |
+| [新增 Package](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cookbook/adding-a-package.zh.md) | 实操 · [61 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/scripts/verify-package-dependencies.spec.ts) | [24](/dsh/adapter/#package) 新建实验包，冻结安装、类型检查、构建并在独立进程加载 |
 | [新增 Tool](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cookbook/adding-a-tool.zh.md) | [08](/dsh/tool/) | 对照现成 read 的输入和执行结果，自写工具另查长任务约定 |
 | [贡献系统消息](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cookbook/contributing-system-messages.zh.md) | 实操 · [20 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/core/system-prompt/tests/scoped.spec.ts) | [19](/dsh/goal/#prompt) 注册有名指令、更新、跨会话对照和撤销 |
-| [新增 LLM Adapter](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cookbook/adding-an-llm-adapter.zh.md) | 部分 · [84 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/llm/llm-pi-ai/tests/adapter.spec.ts) | [18](/dsh/lsp/) 原生 pi-ai 接 Ark，核对工具调用。未编写新适配器 |
-| [新增设置页](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cookbook/adding-a-settings-card.zh.md) | 部分 · [23 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/client/ui-settings/tests/config-form.client.spec.ts) | [21](/dsh/client/#settings) 用已有页面写入再恢复。未增加页面 |
+| [新增 LLM Adapter](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cookbook/adding-an-llm-adapter.zh.md) | 实操 · [84 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/llm/llm-pi-ai/tests/adapter.spec.ts) | [24](/dsh/adapter/#route) 自写路由适配器，复用原生网络层调用 Ark，核对错误型号和取消 |
+| [新增设置页](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cookbook/adding-a-settings-card.zh.md) | 实操 · [23 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/client/ui-settings/tests/config-form.client.spec.ts) | [23](/dsh/settings-lab/#ark) 自写页面改值，验证越界拒绝、重启恢复和 Ark 回答 |
 | [扩展模式](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/cookbook/extension-cookbook.zh.md) | 实操 · [39 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/hmr/tests/package-manifest.spec.ts) | [18](/dsh/lsp/) 组合本地原生包，[21](/dsh/client/) 核对已有客户端扩展 |
 
 ## 内核、会话与持久化
 
 | 原文 | 博客 | 查什么 |
 | --- | --- | --- |
-| [子系统](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/README.zh.md) | 校验 · [4 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/scripts/package-graph.spec.ts) | verify-subsystem-pages 检查 56 组，51 组有链接，5 组明确豁免 |
+| [子系统](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/README.zh.md) | 实操 · [4 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/scripts/package-graph.spec.ts) | [24](/dsh/adapter/#stream) 复核目录，沿 LLM 流、Agent 与会话事件追踪同一次 read |
 | [核心](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/core.zh.md) | [11](/dsh/agent/) | 收件箱如何决定一条消息进入下一步还是下一轮 |
 | [作用域](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/scope.zh.md) | [10](/dsh/cordis/) | 监听器注册在哪个上下文，卸载时就由谁清理 |
 | [会话](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/session.zh.md) | [12](/dsh/session/) | 识别会话头、追加事件和消息视图 |
@@ -164,7 +170,7 @@ done
 | [LSP 导航](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/lsp.zh.md) | 实操 · [34 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/lsp/lsp-stdio/tests/lifecycle.spec.ts) | [18](/dsh/lsp/) Ark 调用 clangd 查跨文件定义和悬停。默认配置未挂载 |
 | [PTC 运行时](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/ptc-runtime.zh.md) | [09](/dsh/framework/) | 追踪 run_code、宿主函数、捕获输出与最终回答 |
 | [Web 访问](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/web.zh.md) | 实操 · [76 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/web/web-fetch-http/tests/fetch-http.spec.ts) | [17](/dsh/web-lab/) 固定 URL 抓取成功，未测联网搜索 |
-| [自动电脑操作](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/computer-use.zh.md) | 部分 · [2 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/computer-use/computer-use/tests/registry.spec.ts) | [21](/dsh/client/#telemetry) macOS Web 读到 dsh-cua 提供方。未控制桌面、截图或发键鼠事件 |
+| [自动电脑操作](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/computer-use.zh.md) | 部分 · [2 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/computer-use/computer-use/tests/registry.spec.ts) | [23](/dsh/settings-lab/#access) 查询提供方和系统授权，未采集桌面或操作键鼠 |
 | [技能](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/skills.zh.md) | 实操 · [31 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/skill/skill-filesystem/tests/skill-filesystem.spec.ts) | [17](/dsh/web-lab/) 发现并加载官方说明，未执行里面的操作 |
 | [子智能体](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/subagent.zh.md) | [11](/dsh/agent/) | 父任务收尾和 [15 的双子任务重叠实验](/dsh/jobs/#pair) |
 

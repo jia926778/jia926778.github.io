@@ -1,7 +1,7 @@
 ---
 title: 我的 DSH 使用笔记 · 从一次升级到给团队做 Agent
 date: 2026-11-06 23:40:39
-updated: 2026-12-30 09:00:01
+updated: 2026-12-30 09:21:15
 permalink: dsh/
 tags: [DSH, Agent]
 categories: AI
@@ -9,7 +9,7 @@ description: 从日常使用到源码构建，按问题选读。附 0.4.0-rc.1 �
 toc: true
 ---
 
-*2026-12-29 复核 · DeepSeek Harness 0.4.0-rc.1 · 以 npm 安装的 Web 版为主*
+*2026-12-30 复核 · DeepSeek Harness 0.4.0-rc.1 · 以 npm 安装的 Web 版为主*
 
 我最初给 DSH 列过两张清单。一张写着“升级完要装回来的插件”，另一张写着“清理时可以删掉的东西”。后来我发现，卸掉一个桌宠，画面里的鲸鱼还在。换个版本跑一次 Web，页面还没打开，工作区格式却已经变了。
 
@@ -43,6 +43,9 @@ toc: true
 | 撤销指令和暂停任务有什么区别 | [19 · 系统提示词与目标](/dsh/goal/) | 作用域、会话重开、目标修订和完成依据 |
 | 定时任务投递后谁在执行 | [20 · 一次性日程](/dsh/schedule/) | 并发编辑、到期投递、工具回读和删除 |
 | 设置保存了，界面为什么没变 | [21 · Web 客户端扩展](/dsh/client/) | 模块、插槽、资源、默认权限和插件持久化 |
+| 怎样从空目录做出能安装的插件 | [22 · 第一个插件与打包](/dsh/bundle/) | 检查 tgz、安装到 Web、卸载后处理残留 |
+| 点保存之后，模型拿到的值变了吗 | [23 · 自写设置页](/dsh/settings-lab/) | 即时配置、非法值、重启回读和电脑权限 |
+| 怎么确认工具请求走了自写路由 | [24 · 新增 Package 与 LLM Adapter](/dsh/adapter/) | 工作区约束、Ark 流事件与工具结果 |
 
 这份目录按系列最早的一段讨论归档。各篇沿用主要讨论或参考文档的日期，文中标注的版本和实验结论以复核日为准。照着技术文档动手的读者可以直接从 [07 的独立实验目录](/dsh/develop/#lab) 开始。
 
@@ -59,8 +62,9 @@ DSH 原教程可以从[插件开发入门](https://deepseek-harness.github.io/de
 7. 从[第 14 篇的共用准备步骤](/dsh/compaction/#prepare)下载源码实验脚本。分别查[压缩后的摘要](/dsh/compaction/#pressure)、[并行任务的时间区间](/dsh/jobs/#pair)和[后台命令终态](/dsh/jobs/#background)。
 8. 在[隔离 Web 里批准一次写入](/dsh/approval/#web)，用[文件预览与终端](/dsh/web-lab/)交叉核对。
 9. 下载[第二组实验脚本](/dsh/lsp/#lab)，从跨文件导航到[目标续行](/dsh/goal/)、[定时投递](/dsh/schedule/)和[Web 设置](/dsh/client/)，逐层核对模型与 Host 各自做了什么。
+10. 下载[开发示例](/downloads/dsh-rc1/lab7.zip)。先[在隔离 profile 安装自写插件](/dsh/bundle/)，再[改编号并让模型回答](/dsh/settings-lab/#ark)。另开源码目录试[自写 Adapter](/dsh/adapter/#package)。
 
-这些实验只使用框架自带的模型适配与工具，不需要安装额外插件。想按服务名找固定版本原文，可以查[开发教程与框架参考对照表](/dsh/reference/)。
+前九步只使用框架自带的模型适配与工具。第十步只增加自己编写的实验代码，未安装第三方插件。想按服务名找固定版本原文，可以查[开发教程与框架参考对照表](/dsh/reference/)。
 
 ## 初次接触 DSH，可以先做一个五分钟实验
 

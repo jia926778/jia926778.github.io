@@ -1,7 +1,7 @@
 ---
 title: DSH 能跳到函数定义吗？用 clangd 跟一次跨文件调用
 date: 2026-07-28 18:06:07
-updated: 2026-12-30 09:00:01
+updated: 2026-12-30 09:21:15
 permalink: dsh/lsp/
 categories: AI
 tags: [DSH, Agent]
@@ -83,6 +83,6 @@ static inline int score(int x) { return x+7; }
 )
 ```
 
-压缩包里有 `lib/index.js`、类型声明和 `locale/zh.json`。pnpm 11.28.5 的 `pack` 在这里拒绝 `--ignore-scripts`，我检查了这个固定版本的包没有打包生命周期脚本才执行。不要对陌生包照搬。官方[发布教程](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/publish.zh.md)还涉及带组合清单的 bundle 和 profile 安装。本例没有发布或安装这个包。下一步可以用同一环境查[系统提示词和长期目标](/dsh/goal/)。
+压缩包里有 `lib/index.js`、类型声明和 `locale/zh.json`。pnpm 11.28.5 的 `pack` 在这里拒绝 `--ignore-scripts`，我检查了这个固定版本的包没有打包生命周期脚本才执行。不要对陌生包照搬。官方[发布教程](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/develop/basic/publish.zh.md)还涉及带组合清单的 bundle 和 profile 安装。本例没有发布或安装这个包。另一个[自写插件实验](/dsh/bundle/#install)演示如何从压缩包安装并验收。下一步可以用同一环境查[系统提示词和长期目标](/dsh/goal/)。
 
 *按[官方原文首次提交](https://github.com/deepseek-ai/deepseek-harness/commit/ba3125234a4e968d19220eeac10642c41524fc19)归档，2026-12-30 用 0.4.0-rc.1 复核。* [系列目录](/dsh/) · [文档对照表](/dsh/reference/)
