@@ -1,7 +1,7 @@
 ---
 title: DSH 上下文压缩后还记得什么？用 Ark 查一次摘要和会话回放
 date: 2026-07-28 18:06:07
-updated: 2026-12-29 19:54:21
+updated: 2026-12-30 09:00:01
 permalink: dsh/compaction/
 categories: AI
 tags: [DSH, Agent, AI编程]
@@ -111,7 +111,7 @@ node --import tsx/esm --input-type=module - < ../compact43.mjs
 2. 等待 Agent 空闲后再压缩，观察独立标记的 `turn` 为 null。两次实验都替换了 5 个历史项。`ctx.tokenMeter.measure(session).totalTokens` 第一次从 4,181 降到 2,207，第二次从 4,185 降到 1,904。这些是框架的请求压力估算，不能拿来计算账单。
 3. 续问两次都得到 `JADE-918`。单会话搜索均报告 `complete=true` 并返回 5 个字段匹配。检索能命中旧记录，和模型当前看见什么是两个需要分别验证的问题。
 
-脚本也执行了 `/plan`、`/plan off` 和 `/goal` 查询。没有目标时查询会给出用法，缺少替换内容的 `/goal edit` 返回错误。这些步骤没有启动长期目标。上下文溢出恢复、自动切模型和图像压缩也不在这次方舟样本内。
+脚本也执行了 `/plan`、`/plan off` 和 `/goal` 查询。没有目标时查询会给出用法，缺少替换内容的 `/goal edit` 返回错误。要真正启动并完成目标，见[第 19 篇的暂停、恢复与完成](/dsh/goal/#goal)。上下文溢出恢复、自动切模型和图像压缩也不在这次方舟样本内。
 
 
 *按[官方原文首次提交](https://github.com/deepseek-ai/deepseek-harness/commit/ba3125234a4e968d19220eeac10642c41524fc19)归档，2026-12-29 用 0.4.0-rc.1 复核。* [系列目录](/dsh/) · [文档对照表](/dsh/reference/)

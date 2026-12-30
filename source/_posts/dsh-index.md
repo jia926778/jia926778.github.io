@@ -1,7 +1,7 @@
 ---
 title: 我的 DSH 使用笔记 · 从一次升级到给团队做 Agent
 date: 2026-11-06 23:40:39
-updated: 2026-12-29 19:54:21
+updated: 2026-12-30 09:00:01
 permalink: dsh/
 tags: [DSH, Agent]
 categories: AI
@@ -39,6 +39,10 @@ toc: true
 | 委派任务后怎样拿到结果 | [15 · 并行子智能体与后台任务](/dsh/jobs/) | 父子日志、输出、取消与结果核对 |
 | 写入被拒绝却没弹审批 | [16 · 权限与沙箱](/dsh/approval/) | 对照 Headless 和 Web 的四种结果 |
 | 页面和终端看到的是同一个文件吗 | [17 · Web 实验](/dsh/web-lab/) | 文件、会话引用、搜索、提问和工具回读 |
+| 模型能跳到定义吗 | [18 · LSP 导航](/dsh/lsp/) | clangd、跨文件定位、悬停与共用脚本 |
+| 撤销指令和暂停任务有什么区别 | [19 · 系统提示词与目标](/dsh/goal/) | 作用域、会话重开、目标修订和完成依据 |
+| 定时任务投递后谁在执行 | [20 · 一次性日程](/dsh/schedule/) | 并发编辑、到期投递、工具回读和删除 |
+| 设置保存了，界面为什么没变 | [21 · Web 客户端扩展](/dsh/client/) | 模块、插槽、资源、默认权限和插件持久化 |
 
 这份目录按系列最早的一段讨论归档。各篇沿用主要讨论或参考文档的日期，文中标注的版本和实验结论以复核日为准。照着技术文档动手的读者可以直接从 [07 的独立实验目录](/dsh/develop/#lab) 开始。
 
@@ -54,6 +58,7 @@ DSH 原教程可以从[插件开发入门](https://deepseek-harness.github.io/de
 6. [关闭进程再恢复会话](/dsh/session/#resume)，用同一句问题新开会话作对照，最后查看[写入冲突](/dsh/session/#conflict)。
 7. 从[第 14 篇的共用准备步骤](/dsh/compaction/#prepare)下载源码实验脚本。分别查[压缩后的摘要](/dsh/compaction/#pressure)、[并行任务的时间区间](/dsh/jobs/#pair)和[后台命令终态](/dsh/jobs/#background)。
 8. 在[隔离 Web 里批准一次写入](/dsh/approval/#web)，用[文件预览与终端](/dsh/web-lab/)交叉核对。
+9. 下载[第二组实验脚本](/dsh/lsp/#lab)，从跨文件导航到[目标续行](/dsh/goal/)、[定时投递](/dsh/schedule/)和[Web 设置](/dsh/client/)，逐层核对模型与 Host 各自做了什么。
 
 这些实验只使用框架自带的模型适配与工具，不需要安装额外插件。想按服务名找固定版本原文，可以查[开发教程与框架参考对照表](/dsh/reference/)。
 
