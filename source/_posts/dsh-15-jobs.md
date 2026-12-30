@@ -1,7 +1,7 @@
 ---
 title: DSH 说任务已启动，结果在哪？实测并行子智能体和后台命令
 date: 2026-08-13 00:36:22
-updated: 2026-12-29 19:54:21
+updated: 2026-12-30 09:00:01
 permalink: dsh/jobs/
 categories: AI
 tags: [DSH, Agent, AI编程]
@@ -78,7 +78,7 @@ dsh_case43 cancel
 
 另起一个只运行 `sleep 45` 的任务。模型取得 ID 后调用 `job_kill`，工具回复已经请求取消。接下来 `job_list` 返回 `killed`，持久化事件 `job/settled` 也记录为 `killed`。到这里才能确认终态。读到请求回执就结束，可能漏掉进程仍在收尾或已经自行退出的情况。
 
-这两种任务都在同一个 Headless 进程内完成验收。进程退出后重新打开会话，并不能据此保证后台进程还在运行。定时任务的重启恢复另见[专项测试表](/dsh/reference/)。
+这两种任务都在同一个 Headless 进程内完成验收。进程退出后重新打开会话，并不能据此保证后台进程还在运行。另看[定时任务到期后如何验收](/dsh/schedule/)，定时任务的重启恢复见[专项测试表](/dsh/reference/)。
 
 
 *按[官方原文首次提交](https://github.com/deepseek-ai/deepseek-harness/commit/a2d0f7f41121ee81911dd1badbf248edd3f2ab70)归档，2026-12-29 用 0.4.0-rc.1 复核。* [系列目录](/dsh/) · [文档对照表](/dsh/reference/)

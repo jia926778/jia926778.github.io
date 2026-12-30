@@ -1,7 +1,7 @@
 ---
 title: DSH Web 里的文件和会话怎么核对？从侧栏预览到跨会话引用
 date: 2026-08-24 01:27:48
-updated: 2026-12-29 19:54:21
+updated: 2026-12-30 09:00:01
 permalink: dsh/web-lab/
 categories: AI
 tags: [DSH, Agent]
@@ -35,7 +35,7 @@ exit
 | 打开的是另一份文件 | 看[右侧栏](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/sidebar-right.zh.md)当前标签地址和所属工作区 |
 | 切换后内容没有更新 | 看[资源](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/client-resources.zh.md)的持有、订阅与释放，再核对 [Typert](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/typert.zh.md) 的远端调用 |
 
-这里只验证了发行版已有入口。自定义 UI 扩展和新的 API Gateway 方法没有上机部署。
+这里只验证了发行版已有入口。继续沿[第 21 篇](/dsh/client/)追踪内置插槽、文件更新和设置落盘。没有新增 UI 扩展或 Gateway 方法。
 
 ## 把用户提问和权限审批分开验证
 
