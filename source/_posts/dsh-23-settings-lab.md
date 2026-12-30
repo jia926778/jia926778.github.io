@@ -1,7 +1,7 @@
 ---
 title: 给 DSH 写一个设置页，保存之后怎么让模型读到新值？
 date: 2026-08-12 21:07:57
-updated: 2026-12-30 09:21:15
+updated: 2026-12-30 11:32:39
 permalink: dsh/settings-lab/
 categories: AI
 tags: [DSH, Agent]
@@ -88,6 +88,8 @@ if (access) {
 ```
 
 我这次看到提供方 `dsh-cua`，随后是 `SYSTEM darwin false false`。浏览器也显示暂无保存的应用权限。独立的 DSH 数据目录隔离不了 macOS 桌面权限。我停在状态查询，没有申请系统权限、采集窗口或让模型操作鼠标键盘。设置页由浏览器验收工具操作，不能把它算成 DSH 操控桌面成功。
+
+后续在[第 25 篇](/dsh/computer-use/)另建了没有个人文件的 Linux 虚拟机，使用仓内实验提供方完成 Ark 看图、输入和后台点击。两条路径的权限和适用平台不同。
 
 验证结束后按 Ctrl+C，执行 `unset ARK_LAB_KEY`，回到[卸载与残留核对](/dsh/bundle/#remove)。要看模型请求内部发生了什么，接着读[自写适配器实验](/dsh/adapter/)。
 

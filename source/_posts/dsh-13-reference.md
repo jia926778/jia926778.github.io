@@ -1,7 +1,7 @@
 ---
 title: DSH 框架参考怎么查？从遇到的问题找回 rc.1 的原文
 date: 2026-07-13 15:38:47
-updated: 2026-12-30 09:21:15
+updated: 2026-12-30 11:32:39
 permalink: dsh/reference/
 categories: AI
 tags: [DSH, Agent]
@@ -77,9 +77,13 @@ done
 
 ### 七个入口的第三轮复查
 
-第 22–24 篇补做上轮的 5 项部分验证和 2 项校验。其中 6 项跑通了表中列出的流程。原先的 23 项现在有 **22 项实操、1 项部分验证**。自动电脑操作只查到提供方和系统授权，未操作个人桌面。子系统这一行跟踪一条跨服务的真实调用，不代表每个子系统的所有分支都测过。
+第 22–24 篇补做上轮的 5 项部分验证和 2 项校验。其中 6 项跑通了表中列出的流程。截至第三轮，原先的 23 项有 **22 项实操、1 项部分验证**。自动电脑操作只查到提供方和系统授权，未操作个人桌面。子系统这一行跟踪一条跨服务的真实调用，不代表每个子系统的所有分支都测过。
 
 [下载本轮示例和测试清单](/downloads/dsh-rc1/lab7.zip)。先读[独立环境准备](/dsh/bundle/#prepare)。只在实验目录装入自写插件，未引入第三方插件或发布到 npm。17 个上游测试文件共通过 705 例，与 Ark 实验分别统计。[仓库检查和基线问题](/dsh/adapter/#checks)见第 24 篇。
+
+### 最后一项，自动电脑操作
+
+[第 25 篇](/dsh/computer-use/)在一次性 Ubuntu 虚拟机里显式挂载仓内 `cua-driver-native`。Ark 看到随机数字，驱动输入和点击，GTK 应用核对提交内容，模型再读结果。另用错误答案确认点击送达也可能被应用拒绝。至此，原先的 **23 项都已实操表列路径**。电脑操作这一项覆盖实验提供方，默认 macOS 与 Windows 桌面授权和操作仍未实测。[复跑脚本](/downloads/dsh-rc1/desktop-lab.zip)
 
 ## 从插件开发到 Cordis
 
@@ -170,7 +174,7 @@ done
 | [LSP 导航](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/lsp.zh.md) | 实操 · [34 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/lsp/lsp-stdio/tests/lifecycle.spec.ts) | [18](/dsh/lsp/) Ark 调用 clangd 查跨文件定义和悬停。默认配置未挂载 |
 | [PTC 运行时](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/ptc-runtime.zh.md) | [09](/dsh/framework/) | 追踪 run_code、宿主函数、捕获输出与最终回答 |
 | [Web 访问](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/web.zh.md) | 实操 · [76 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/web/web-fetch-http/tests/fetch-http.spec.ts) | [17](/dsh/web-lab/) 固定 URL 抓取成功，未测联网搜索 |
-| [自动电脑操作](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/computer-use.zh.md) | 部分 · [2 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/computer-use/computer-use/tests/registry.spec.ts) | [23](/dsh/settings-lab/#access) 查询提供方和系统授权，未采集桌面或操作键鼠 |
+| [自动电脑操作](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/computer-use.zh.md) | 实操 · [2 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/computer-use/computer-use/tests/registry.spec.ts) | [25](/dsh/computer-use/#proof) Ubuntu 虚拟桌面上由 Ark 读图、输入、点击并回读。默认 Mac 仅[查权限](/dsh/settings-lab/#access) |
 | [技能](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/skills.zh.md) | 实操 · [31 例](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/skill/skill-filesystem/tests/skill-filesystem.spec.ts) | [17](/dsh/web-lab/) 发现并加载官方说明，未执行里面的操作 |
 | [子智能体](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/subsystems/subagent.zh.md) | [11](/dsh/agent/) | 父任务收尾和 [15 的双子任务重叠实验](/dsh/jobs/#pair) |
 
